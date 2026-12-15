@@ -172,6 +172,8 @@ describe('CameraStage — errores visibles y botón de reintento', () => {
     await waitFor(() => {
       expect(screen.getByText('No se pudo cargar el modelo de visión')).toBeInTheDocument();
     });
+    expect(screen.getByText('Ver detalle')).toBeInTheDocument();
+    expect(screen.getByText('WASM load failed')).toBeInTheDocument();
     expect(stopTrack).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Reintentar/i })).toBeInTheDocument();
   });

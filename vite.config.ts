@@ -1,14 +1,92 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+function mediapipeAssetMiddleware(rootDir: string, baseUrl: string) {
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const mountPrefix = `${normalizedBase}mediapipe/`;
+  const rootResolved = path.resolve(rootDir);
+
+  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const rawUrl = req.url ?? '/';
+    const pathname = rawUrl.split('?')[0];
+    if (!pathname.startsWith(mountPrefix)) {
+      next();
+      return;
+    }
+
+    const relPath = decodeURIComponent(pathname.slice(mountPrefix.length));
+    const candidate = path.resolve(rootResolved, relPath);
+    if (!candidate.startsWith(rootResolved + path.sep)) {
+      res.statusCode = 403;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('Forbidden');
+      return;
+    }
+
+    let stat: fs.Stats | null = null;
+    try {
+      stat = fs.statSync(candidate);
+    } catch {
+      stat = null;
+    }
+
+    if (!stat || !stat.isFile()) {
+      res.statusCode = 404;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(`MediaPipe asset not found: ${pathname}`);
+      return;
+    }
+
+    if (candidate.endsWith('.wasm')) {
+      res.setHeader('Content-Type', 'application/wasm');
+    } else if (candidate.endsWith('.task')) {
+      res.setHeader('Content-Type', 'application/octet-stream');
+    } else if (candidate.endsWith('.js') || candidate.endsWith('.mjs')) {
+      res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+    }
+    res.setHeader('Content-Length', String(stat.size));
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+
+    if (req.method === 'HEAD') {
+      res.statusCode = 200;
+      res.end();
+      return;
+    }
+
+    res.statusCode = 200;
+    fs.createReadStream(candidate).pipe(res);
+  };
+}
+
+function localMediapipePlugin(): Plugin {
+  let base = '/';
+  return {
+    name: 'senalink-local-mediapipe',
+    configResolved(config) {
+      base = config.base || '/';
+    },
+    configureServer(server) {
+      const publicMediapipeDir = path.resolve(server.config.publicDir, 'mediapipe');
+      server.middlewares.use(mediapipeAssetMiddleware(publicMediapipeDir, base));
+    },
+    configurePreviewServer(server) {
+      const outDir = path.resolve(server.config.root, server.config.build.outDir, 'mediapipe');
+      server.middlewares.use(mediapipeAssetMiddleware(outDir, base));
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localMediapipePlugin()],
   server: {
     host: true,
     port: 3000,
     strictPort: true,
     open: false,
-    allowedHosts: true
-  }
+    allowedHosts: true,
+  },
 });

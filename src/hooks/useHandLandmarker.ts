@@ -2,8 +2,40 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import { HandLandmarks } from '../types/vision';
 
-const MEDIAPIPE_WASM_PATH = '/mediapipe/wasm';
-const MEDIAPIPE_MODEL_PATH = '/mediapipe/hand_landmarker.task';
+export function resolvePublicAsset(relativePath: string): string {
+  const meta = import.meta as ImportMeta & { env?: { BASE_URL?: string } };
+  const rawBase = meta.env?.BASE_URL ?? '/';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const cleanRelative = relativePath.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanRelative}`;
+}
+
+function formatUnknownError(error: unknown): string {
+  if (error instanceof Error) {
+    return error.name && !error.message.startsWith(error.name)
+      ? `${error.name}: ${error.message}`
+      : error.message;
+  }
+  return String(error);
+}
+
+async function verifyLocalAsset(url: string, label: string): Promise<void> {
+  let response = await fetch(url, { method: 'HEAD' });
+  if (response.status === 405 || response.status === 501) {
+    response = await fetch(url, { method: 'GET' });
+  }
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo cargar ${label} desde "${url}" (HTTP ${response.status} ${response.statusText || ''}).`.trim()
+    );
+  }
+  if (contentType.includes('text/html')) {
+    throw new Error(
+      `La ruta "${url}" para ${label} devolvió HTML (${contentType}) en lugar del archivo binario esperado.`
+    );
+  }
+}
 
 const HAND_CONNECTIONS: ReadonlyArray<[number, number]> = [
   [0, 1],
@@ -134,13 +166,19 @@ export function useHandLandmarker() {
     async (onStatus?: (message: string) => void): Promise<HandLandmarker | null> => {
       if (landmarkerRef.current) return landmarkerRef.current;
       const generation = ++generationRef.current;
+      const wasmPath = resolvePublicAsset('mediapipe/wasm');
+      const modelPath = resolvePublicAsset('mediapipe/hand_landmarker.task');
+
+      onStatus?.('Verificando archivos locales del modelo…');
+      await Promise.all([
+        verifyLocalAsset(`${wasmPath}/vision_wasm_internal.wasm`, 'binario WebAssembly'),
+        verifyLocalAsset(modelPath, 'modelo hand_landmarker.task'),
+      ]);
+      if (generation !== generationRef.current) return null;
 
       onStatus?.('Cargando motor de visión WebAssembly local…');
       // Importación dinámica estrictamente bajo demanda: MediaPipe no se carga al abrir Diccionario.
       const visionModule = await import('@mediapipe/tasks-vision');
-      if (generation !== generationRef.current) return null;
-
-      const vision = await visionModule.FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_PATH);
       if (generation !== generationRef.current) return null;
 
       onStatus?.('Cargando modelo local de seguimiento de manos…');
@@ -149,7 +187,7 @@ export function useHandLandmarker() {
 
       const createOptions = (delegate: 'GPU' | 'CPU') => ({
         baseOptions: {
-          modelAssetPath: MEDIAPIPE_MODEL_PATH,
+          modelAssetPath: modelPath,
           delegate,
         },
         runningMode: 'VIDEO' as const,
@@ -161,23 +199,45 @@ export function useHandLandmarker() {
 
       if (preferGpu) {
         try {
+          const gpuVision = await visionModule.FilesetResolver.forVisionTasks(wasmPath);
+          if (generation !== generationRef.current) return null;
           instance = await visionModule.HandLandmarker.createFromOptions(
-            vision,
+            gpuVision,
             createOptions('GPU')
           );
-        } catch {
-          onStatus?.('Reintentando el modelo sin aceleración gráfica (CPU)…');
-          instance = await visionModule.HandLandmarker.createFromOptions(
-            vision,
-            createOptions('CPU')
+        } catch (gpuError) {
+          console.warn(
+            '[SeñaLink] Falló la inicialización de MediaPipe en GPU; cambiando a CPU:',
+            gpuError
           );
+          onStatus?.('Reintentando el modelo sin aceleración gráfica (CPU)…');
+          try {
+            const cpuVision = await visionModule.FilesetResolver.forVisionTasks(wasmPath);
+            if (generation !== generationRef.current) return null;
+            instance = await visionModule.HandLandmarker.createFromOptions(
+              cpuVision,
+              createOptions('CPU')
+            );
+          } catch (cpuError) {
+            throw new Error(
+              `Fallo en GPU (${formatUnknownError(gpuError)}) y en respaldo CPU (${formatUnknownError(cpuError)}). Rutas: wasm="${wasmPath}", modelo="${modelPath}".`
+            );
+          }
         }
       } else {
         onStatus?.('WebGL no disponible; iniciando modelo en modo CPU…');
-        instance = await visionModule.HandLandmarker.createFromOptions(
-          vision,
-          createOptions('CPU')
-        );
+        try {
+          const cpuVision = await visionModule.FilesetResolver.forVisionTasks(wasmPath);
+          if (generation !== generationRef.current) return null;
+          instance = await visionModule.HandLandmarker.createFromOptions(
+            cpuVision,
+            createOptions('CPU')
+          );
+        } catch (cpuError) {
+          throw new Error(
+            `Fallo iniciando MediaPipe en modo CPU (${formatUnknownError(cpuError)}). Rutas: wasm="${wasmPath}", modelo="${modelPath}".`
+          );
+        }
       }
 
       if (generation !== generationRef.current) {

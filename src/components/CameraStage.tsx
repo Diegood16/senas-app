@@ -260,8 +260,11 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
             stopInternal(false);
             return;
           }
-        } catch {
-          const modelErr = new Error('No se pudo cargar MediaPipe');
+        } catch (modelCause) {
+          console.error('[SeñaLink] Error cargando MediaPipe:', modelCause);
+          const causeMessage =
+            modelCause instanceof Error ? modelCause.message : String(modelCause);
+          const modelErr = new Error(causeMessage || 'No se pudo cargar MediaPipe');
           modelErr.name = 'ModelLoadError';
           throw modelErr;
         }
@@ -284,18 +287,22 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         stopCamera(videoRef.current);
         dispose();
 
-        const info: CameraErrorInfo =
+        const isModelErr =
           error &&
           typeof error === 'object' &&
           'name' in error &&
-          (error as { name: unknown }).name === 'ModelLoadError'
-            ? {
-                code: 'unknown',
-                title: 'No se pudo cargar el modelo de visión',
-                detail:
-                  'MediaPipe no se pudo iniciar localmente. Revisa que tu navegador soporte WebAssembly y vuelve a intentarlo. El diccionario sigue funcionando sin cámara.',
-              }
-            : describeCameraError(error);
+          (error as { name: unknown }).name === 'ModelLoadError';
+
+        const info: CameraErrorInfo = isModelErr
+          ? {
+              code: 'unknown',
+              title: 'No se pudo cargar el modelo de visión',
+              detail:
+                'MediaPipe no se pudo iniciar localmente. Revisa que tu navegador soporte WebAssembly y vuelve a intentarlo. El diccionario sigue funcionando sin cámara.',
+              technicalDetail:
+                error instanceof Error ? error.message : String(error ?? 'Error desconocido'),
+            }
+          : describeCameraError(error);
 
         setErrorInfo(info);
         setLayer('error');
@@ -450,12 +457,24 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
           {/* Estado error */}
           {layer === 'error' && errorInfo && (
             <div className="absolute inset-0 bg-camera flex flex-col items-center justify-center p-6 text-center z-20 gap-4">
-              <div className="w-full max-w-md rounded-card bg-danger-surface border border-danger/40 p-5 space-y-2.5">
+              <div className="w-full max-w-md rounded-card bg-danger-surface border border-danger/40 p-5 space-y-2.5 text-left">
                 <div className="flex items-center justify-center gap-2 text-danger">
                   <AlertCircle className="w-5 h-5 text-danger-icon shrink-0" aria-hidden="true" />
                   <h2 className="font-display text-lg font-bold text-danger">{errorInfo.title}</h2>
                 </div>
-                <p className="text-label-md text-danger-text leading-relaxed">{errorInfo.detail}</p>
+                <p className="text-label-md text-danger-text leading-relaxed text-center">
+                  {errorInfo.detail}
+                </p>
+                {errorInfo.technicalDetail && (
+                  <details className="pt-1">
+                    <summary className="cursor-pointer select-none text-label font-semibold text-danger hover:underline inline-flex items-center min-h-[36px]">
+                      Ver detalle
+                    </summary>
+                    <p className="mt-2 rounded-card bg-camera/60 border border-danger/30 p-3 font-mono text-label text-danger-text break-words">
+                      {errorInfo.technicalDetail}
+                    </p>
+                  </details>
+                )}
               </div>
               <button
                 type="button"

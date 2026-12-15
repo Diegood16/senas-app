@@ -12,6 +12,7 @@ export interface CameraErrorInfo {
   code: CameraErrorCode;
   title: string;
   detail: string;
+  technicalDetail?: string;
 }
 
 export function describeCameraError(error: unknown): CameraErrorInfo {
