@@ -50,10 +50,14 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
     const calibratedRef = useRef(Boolean(getCalibration(isMirrored)));
     const calibrationSessionRef = useRef(new CalibrationSession());
     const onFrameRef = useRef(onLandmarksDetected);
+    const onRecalibrateRef = useRef(onRecalibrate);
+    const onStopRef = useRef(onStop);
     const onAnnounceRef = useRef(onAnnounce);
 
     isMirroredRef.current = isMirrored;
     onFrameRef.current = onLandmarksDetected;
+    onRecalibrateRef.current = onRecalibrate;
+    onStopRef.current = onStop;
     onAnnounceRef.current = onAnnounce;
 
     const { startCamera, stopCamera } = useCamera();
@@ -96,11 +100,14 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         setCalibrationProgress(isCal ? 100 : 0);
         setLayer('inactive');
         if (wasRunning && notifyStop) {
-          onStop?.();
+          onStopRef.current?.();
         }
       },
-      [dispose, onStop, stopCamera]
+      [dispose, stopCamera]
     );
+
+    const stopInternalRef = useRef(stopInternal);
+    stopInternalRef.current = stopInternal;
 
     const renderLoop = useCallback(() => {
       if (!activeRef.current) return;
@@ -213,7 +220,10 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         dispose();
 
         const info: CameraErrorInfo =
-          error instanceof Error && error.name === 'ModelLoadError'
+          error &&
+          typeof error === 'object' &&
+          'name' in error &&
+          (error as { name: unknown }).name === 'ModelLoadError'
             ? {
                 code: 'unknown',
                 title: 'No se pudo cargar el modelo de visión',
@@ -225,9 +235,9 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         setErrorInfo(info);
         setLayer('error');
         onAnnounceRef.current?.(`${info.title}. ${info.detail}`);
-        onStop?.();
+        onStopRef.current?.();
       }
-    }, [dispose, loadModel, onStop, renderLoop, startCamera, stopCamera, stopInternal]);
+    }, [dispose, loadModel, renderLoop, startCamera, stopCamera, stopInternal]);
 
     useImperativeHandle(
       ref,
@@ -249,11 +259,12 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       setCalibrationMessage('Muestra la palma abierta con los cinco dedos extendidos.');
     }, [isMirrored]);
 
+    // Limpieza estrictamente al desmontar el componente (nunca al re-renderizar).
     useEffect(() => {
       return () => {
-        stopInternal(false);
+        stopInternalRef.current(false);
       };
-    }, [stopInternal]);
+    }, []);
 
     const handleToggleSkeleton = () => {
       const next = !showSkeleton;
@@ -274,8 +285,8 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       setCalibrationMessage(
         'Escaneo reiniciado. Muestra la palma abierta, con los dedos extendidos y la mano quieta.'
       );
-      onRecalibrate?.();
-      onAnnounce?.('Calibración reiniciada. Muestra la palma abierta.');
+      onRecalibrateRef.current?.();
+      onAnnounceRef.current?.('Calibración reiniciada. Muestra la palma abierta.');
     };
 
     return (

@@ -15,7 +15,10 @@ export interface CameraErrorInfo {
 }
 
 export function describeCameraError(error: unknown): CameraErrorInfo {
-  const name = error instanceof Error ? error.name : '';
+  const name =
+    error && typeof error === 'object' && 'name' in error
+      ? String((error as { name: unknown }).name)
+      : '';
 
   if (typeof window !== 'undefined' && !window.isSecureContext) {
     return {

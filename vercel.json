@@ -12,6 +12,24 @@
           "value": "camera=(self)"
         }
       ]
+    },
+    {
+      "source": "/mediapipe/wasm/(.*).wasm",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        }
+      ]
+    },
+    {
+      "source": "/mediapipe/(.*).task",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        }
+      ]
     }
   ]
 }

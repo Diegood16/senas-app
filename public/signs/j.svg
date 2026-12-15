@@ -1,1 +1,20 @@
-404: Not Found
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <title>ASL letter J</title>
+  <g fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Puño base (postura inicial de I) -->
+    <rect x="78" y="196" width="138" height="122" rx="34" />
+    <!-- Dedos doblados: índice, medio y anular -->
+    <path d="M108 196v-26a16 16 0 0 1 32 0v26" />
+    <path d="M140 196v-28a16 16 0 0 1 32 0v28" />
+    <path d="M172 196v-22a16 16 0 0 1 32 0v22" />
+    <!-- Pulgar cruzado al frente -->
+    <path d="M84 252c26-14 68-14 96-2" />
+    <!-- Meñique extendido hacia arriba -->
+    <path d="M204 202V88a16 16 0 0 1 32 0v134c0 54-24 96-76 96h-22" />
+    <!-- Muñeca -->
+    <path d="M106 318v68M194 318v68" />
+    <!-- Trayecto de movimiento en forma de J -->
+    <path d="M254 92v84c0 34-24 54-56 54-16 0-28-6-38-16" stroke-dasharray="12 12" stroke-width="7" />
+    <path d="M156 232l4-18 18 4" stroke-width="7" />
+  </g>
+</svg>

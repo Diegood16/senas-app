@@ -1,1 +1,20 @@
-404: Not Found
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <title>ASL letter Z</title>
+  <g fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Puño base -->
+    <rect x="86" y="196" width="138" height="122" rx="34" />
+    <!-- Índice extendido hacia arriba -->
+    <path d="M96 200V78a17 17 0 0 1 34 0v118" />
+    <!-- Medio, anular y meñique doblados -->
+    <path d="M130 196v-22a15 15 0 0 1 30 0v22" />
+    <path d="M160 196v-20a15 15 0 0 1 30 0v20" />
+    <path d="M190 196v-16a15 15 0 0 1 30 0v16" />
+    <!-- Pulgar sobre dedos doblados -->
+    <path d="M102 246c28-12 68-12 96 0" />
+    <!-- Muñeca -->
+    <path d="M114 318v68M198 318v68" />
+    <!-- Trayecto de movimiento en forma de Z -->
+    <path d="M166 56h104l-96 96h104" stroke-dasharray="12 12" stroke-width="7" />
+    <path d="M262 138l16 14-16 14" stroke-width="7" />
+  </g>
+</svg>
