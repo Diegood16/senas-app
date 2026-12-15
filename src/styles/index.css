@@ -45,6 +45,30 @@
   }
 }
 
+.scrollbar-thin-themed {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--border-strong)) rgb(var(--bg));
+}
+
+.scrollbar-thin-themed::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.scrollbar-thin-themed::-webkit-scrollbar-track {
+  background: rgb(var(--bg));
+  border-radius: 9999px;
+}
+
+.scrollbar-thin-themed::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-strong));
+  border-radius: 9999px;
+}
+
+.scrollbar-thin-themed::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--accent-text));
+}
+
 @keyframes sign-trace {
   0% {
     stroke-dashoffset: 360;

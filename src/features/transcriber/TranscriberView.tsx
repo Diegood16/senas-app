@@ -508,7 +508,7 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                 }}
                 placeholder="Las letras confirmadas aparecerán aquí. También puedes escribir o corregir."
                 spellCheck={false}
-                className="w-full flex-1 min-h-[200px] bg-transparent font-display text-2xl sm:text-3xl font-bold text-text placeholder:text-text-muted leading-relaxed resize-y focus:outline-none"
+                className="w-full flex-1 min-h-[200px] bg-transparent rounded-lg font-display text-2xl sm:text-3xl font-bold text-text placeholder:font-sans placeholder:text-body placeholder:font-normal placeholder:text-text-muted leading-relaxed resize-y"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border text-label-md text-text-muted">
                 <span>Editar el texto pausa la captura.</span>
@@ -591,7 +591,7 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
             <div
               role="region"
               tabIndex={0}
-              className="flex gap-2.5 overflow-x-auto pb-2 rounded-card"
+              className="flex gap-2.5 overflow-x-auto pb-2 rounded-card scrollbar-thin-themed"
               aria-label="Referencia visual de letras"
             >
               {RECOGNIZED_ALPHABET.map(sign => (

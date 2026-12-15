@@ -15,7 +15,12 @@ const NODE_MODULES_WASM_DIR = path.join(
 );
 
 function sha256(filePath: string): string {
-  return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  const raw = fs.readFileSync(filePath);
+  // Git on Windows puede convertir LF -> CRLF al hacer checkout de wrappers .js.
+  if (filePath.endsWith('.js')) {
+    return createHash('sha256').update(raw.toString('utf8').replace(/\r\n/g, '\n')).digest('hex');
+  }
+  return createHash('sha256').update(raw).digest('hex');
 }
 
 describe('Integridad local de MediaPipe en public/mediapipe', () => {

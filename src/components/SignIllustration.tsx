@@ -80,6 +80,11 @@ export const SignIllustration: React.FC<SignIllustrationProps> = ({
             )}
           </svg>
         )}
+        {isDynamic && sign.movement && (
+          <p className="sr-only">
+            Movimiento de la letra {sign.letter}: {sign.movement}
+          </p>
+        )}
       </div>
 
       {isDynamic && showReplay && size === 'lg' && (

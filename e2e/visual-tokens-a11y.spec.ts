@@ -160,11 +160,13 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
 
       // Academia: sin azul/cian, sin bordes blancos puros, sin textos < 13px, axe limpio
       await page.getByRole('tab', { name: /Academia/i }).click();
+      await page.waitForTimeout(250);
       await assertNoBlueWhiteBorderOrSmallText(page);
       await runAxeCheck(page);
 
       // Transcriptor: sin azul/cian, sin bordes blancos puros, sin textos < 13px, axe limpio
       await page.getByRole('tab', { name: /Transcriptor/i }).click();
+      await page.waitForTimeout(250);
       await assertNoBlueWhiteBorderOrSmallText(page);
       await runAxeCheck(page);
     });

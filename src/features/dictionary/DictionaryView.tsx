@@ -130,7 +130,7 @@ export const DictionaryView: React.FC<DictionaryViewProps> = ({ onPracticeLetter
               placeholder="Buscar letra (A, B, V, L)…"
               autoComplete="off"
               spellCheck={false}
-              className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-full bg-elevated border border-border-strong text-label-md text-text placeholder:text-text-muted focus:border-accent-text transition-colors duration-200"
+              className="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-full bg-elevated border border-border-strong text-label-md text-text placeholder:text-text-muted focus-visible:border-accent-text transition-colors duration-200"
             />
           </div>
         </div>
@@ -155,7 +155,6 @@ export const DictionaryView: React.FC<DictionaryViewProps> = ({ onPracticeLetter
                     key={sign.id}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-label={`Letra ${sign.letter}${sign.visualOnly ? ', solo consulta visual' : ''}`}
                     onClick={() => handleSelect(sign)}
                     className={`min-h-[96px] rounded-card border p-3 flex flex-col items-center justify-center gap-1 transition-colors duration-200 ${
                       isSelected
@@ -164,6 +163,7 @@ export const DictionaryView: React.FC<DictionaryViewProps> = ({ onPracticeLetter
                     }`}
                   >
                     <span className="font-display text-3xl font-extrabold leading-none">
+                      <span className="sr-only">Letra </span>
                       {sign.letter}
                     </span>
                     {sign.visualOnly && (

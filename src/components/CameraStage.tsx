@@ -387,7 +387,7 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
 
           {/* Estado inactivo (vacío): flujo flex vertical para evitar solapamientos */}
           {layer === 'inactive' && (
-            <div className="relative z-10 flex-1 flex flex-col justify-between p-4 sm:p-5 gap-2.5">
+            <div className="relative z-10 flex-1 flex flex-col justify-between p-4 gap-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-label text-text-muted">
                   <span
@@ -398,8 +398,8 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
                 </div>
               </div>
 
-              <div className="flex-1 flex flex-col items-center justify-center text-center max-w-md mx-auto gap-3">
-                <DashedPalmGuide className="w-20 h-20 sm:w-24 sm:h-24 text-accent shrink-0" />
+              <div className="flex-1 flex flex-col items-center justify-center text-center max-w-md mx-auto gap-2">
+                <DashedPalmGuide className="w-24 h-24 sm:w-28 sm:h-28 text-accent shrink-0" />
                 <div className="space-y-1">
                   <h2 className="font-display text-2xl sm:text-[26px] font-bold text-text leading-tight">
                     Muestra la palma abierta
