@@ -256,4 +256,61 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
     const focusedOnTrigger = await settingsBtn.evaluate(el => document.activeElement === el);
     expect(focusedOnTrigger).toBe(true);
   });
+
+  test('reflujo a 320px sin desbordamiento horizontal y objetivos táctiles >= 44px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+
+    for (const tabRegex of [/Diccionario/i, /Academia/i, /Transcriptor/i]) {
+      await page.getByRole('tab', { name: tabRegex }).click();
+      await page.waitForTimeout(250);
+
+      const layout = await page.evaluate(() => {
+        const overflow =
+          document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        const smallTargets: string[] = [];
+        const controls = document.querySelectorAll('header button, nav button, main button');
+        for (const el of controls) {
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0 && rect.height < 43.5) {
+            smallTargets.push(
+              `${el.textContent?.trim() || el.getAttribute('aria-label')}: ${rect.height}px`
+            );
+          }
+        }
+        return { overflow, smallTargets };
+      });
+
+      expect(layout.overflow, `Desbordamiento en 320px (${tabRegex})`).toBeLessThanOrEqual(1);
+      expect(layout.smallTargets, `Botones < 44px (${tabRegex})`).toEqual([]);
+    }
+  });
+
+  for (const errorCase of [
+    { name: 'NotAllowedError', expectedHeading: /Permiso de cámara denegado/i },
+    { name: 'NotFoundError', expectedHeading: /No se encontró una cámara compatible/i },
+  ]) {
+    test(`estado de error ${errorCase.name} pasa axe WCAG 2.2 AA sin violaciones`, async ({
+      page,
+    }) => {
+      await page.addInitScript(errName => {
+        Object.defineProperty(navigator, 'mediaDevices', {
+          configurable: true,
+          value: {
+            getUserMedia: () => Promise.reject(new DOMException('Mock error', errName)),
+          },
+        });
+      }, errorCase.name);
+
+      await page.goto('/');
+      await page.getByRole('tab', { name: /Academia/i }).click();
+      await page.getByRole('button', { name: /Activar cámara/i }).click();
+      await expect(page.getByRole('heading', { name: errorCase.expectedHeading })).toBeVisible();
+      await runAxeCheck(page);
+    });
+  }
 });

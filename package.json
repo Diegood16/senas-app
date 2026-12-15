@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "verify:mediapipe": "node scripts/verify-mediapipe-assets.mjs",
+    "build": "node scripts/verify-mediapipe-assets.mjs && tsc -b && vite build",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

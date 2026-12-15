@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [dev, rediseno]
+    branches: [main, dev, fase4]
   pull_request:
-    branches: [dev, rediseno]
+    branches: [main, dev]
 
 jobs:
   verify:
@@ -35,8 +35,11 @@ jobs:
       - name: Unit, token lock & MediaPipe hash tests
         run: npm test
 
-      - name: Production build
+      - name: Production build & MediaPipe binary check
         run: npm run build
+
+      - name: Check initial bundle budget
+        run: npm run check:bundle
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

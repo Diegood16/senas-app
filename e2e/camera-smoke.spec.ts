@@ -11,11 +11,15 @@ test.describe('Cámara y MediaPipe local (prueba de humo en las 3 pantallas)', (
       contentType: string;
       size: number;
     }> = [];
+    const visionBundleRequests: string[] = [];
     const pageErrors: string[] = [];
 
     page.on('pageerror', err => pageErrors.push(err.message));
     page.on('response', async response => {
       const url = response.url();
+      if (url.includes('vision_bundle') || url.includes('@mediapipe')) {
+        visionBundleRequests.push(url);
+      }
       if (url.includes('/mediapipe/')) {
         const body =
           response.request().method() === 'HEAD'
@@ -36,6 +40,7 @@ test.describe('Cámara y MediaPipe local (prueba de humo en las 3 pantallas)', (
       page.getByRole('heading', { name: /Aprende el alfabeto manual, una letra a la vez\./i })
     ).toBeVisible();
     expect(mediapipeResponses).toHaveLength(0);
+    expect(visionBundleRequests).toHaveLength(0);
 
     // Verificar que J y Z muestran su ilustración sin imagen rota en el panel de detalle.
     for (const letter of ['J', 'Z']) {

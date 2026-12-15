@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenLimits}
             aria-label="Versión Beta: consultar alcance, privacidad y límites"
-            className="min-h-[36px] px-3 py-1 rounded-full border border-border bg-surface text-label font-medium text-text-muted hover:text-text hover:border-border-strong transition-colors duration-200"
+            className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-border bg-surface text-label font-medium text-text-muted hover:text-text hover:border-border-strong transition-colors duration-200 inline-flex items-center justify-center"
           >
             Beta
           </button>
