@@ -1,89 +1,172 @@
-import React, { useState, useEffect } from 'react';
-import { AppMode, GameSettings } from './types/game';
-import { Navbar } from './components/Navbar';
-import { SignManualView } from './components/SignManualView';
-import { AcademyGameView } from './components/AcademyGameView';
-import { TranscriptionBoardView } from './components/TranscriptionBoardView';
-import { TextToSpeechHelper } from './transcription/TextToSpeechHelper';
-import { ShieldCheck, Cpu, Heart } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppMode } from './types/game';
+import { Header } from './components/Header';
+import { Footer } from './components/Footer';
+import { HelpDialog } from './components/HelpDialog';
+import { DictionaryView } from './features/dictionary/DictionaryView';
+import { AcademyView } from './features/academy/AcademyView';
+import { TranscriberView } from './features/transcriber/TranscriberView';
+import { TextToSpeechHelper } from './lib/accessibility/speech';
+import { useSettings } from './hooks/useSettings';
+import { useReducedMotion } from './hooks/useReducedMotion';
+
+const MODE_LABELS: Record<AppMode, string> = {
+  manual: 'Diccionario',
+  game: 'Academia',
+  transcription: 'Transcriptor',
+};
 
 export const App: React.FC = () => {
   const [currentMode, setCurrentMode] = useState<AppMode>('manual');
   const [targetPracticeLetter, setTargetPracticeLetter] = useState<string>('A');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const announcementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [settings, setSettings] = useState<GameSettings>({
-    holdTimeMs: 800,
-    handDominance: 'Right',
-    highContrast: false,
-    soundEnabled: true,
-    vibrationEnabled: true,
-    speechEnabled: true,
-  });
+  const prefersReducedMotion = useReducedMotion();
+  const {
+    settings,
+    isResearchMode,
+    toggleHand,
+    toggleSpeech,
+    toggleVibration,
+    toggleHighContrast,
+  } = useSettings();
 
-  // Inicializar síntesis de voz al cargar la aplicación
-  useEffect(() => {
-    TextToSpeechHelper.init();
+  const announce = useCallback((message: string) => {
+    const text = message.trim();
+    if (!text) return;
+    setAnnouncement('');
+    if (announcementTimerRef.current !== null) {
+      clearTimeout(announcementTimerRef.current);
+    }
+    announcementTimerRef.current = setTimeout(() => {
+      setAnnouncement(text);
+    }, 20);
   }, []);
 
-  // Transición directa desde el Manual hacia la Cámara
-  const handlePracticeFromManual = (letter: string) => {
-    setTargetPracticeLetter(letter);
-    setCurrentMode('game');
-  };
+  useEffect(() => {
+    TextToSpeechHelper.init();
+    const onVisibilityChange = () => {
+      if (document.hidden) TextToSpeechHelper.stop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (announcementTimerRef.current !== null) clearTimeout(announcementTimerRef.current);
+      TextToSpeechHelper.stop();
+    };
+  }, []);
+
+  const handleModeChange = useCallback(
+    (mode: AppMode) => {
+      if (mode !== currentMode) {
+        TextToSpeechHelper.stop();
+        setCurrentMode(mode);
+        if (prefersReducedMotion) window.scrollTo(0, 0);
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        announce(`Vista: ${MODE_LABELS[mode]}.`);
+      }
+    },
+    [announce, currentMode, prefersReducedMotion]
+  );
+
+  const handlePracticeFromDictionary = useCallback(
+    (letter: string) => {
+      setTargetPracticeLetter(letter);
+      handleModeChange('game');
+    },
+    [handleModeChange]
+  );
+
+  const handleToggleHand = useCallback(() => {
+    const nextHand = settings.handDominance === 'Right' ? 'izquierda' : 'derecha';
+    toggleHand();
+    announce(
+      `Mano activa: ${nextHand}. La evaluación se reinició y el texto del transcriptor se conserva.`
+    );
+  }, [announce, settings.handDominance, toggleHand]);
+
+  const handleToggleSpeech = useCallback(() => {
+    const next = !settings.speechEnabled;
+    toggleSpeech();
+    announce(
+      next
+        ? 'Lectura automática por voz activada.'
+        : 'Lectura automática por voz desactivada. El botón Escuchar sigue disponible.'
+    );
+  }, [announce, settings.speechEnabled, toggleSpeech]);
+
+  const handleToggleVibration = useCallback(() => {
+    const next = !settings.vibrationEnabled;
+    toggleVibration();
+    announce(next ? 'Vibración activada.' : 'Vibración desactivada.');
+  }, [announce, settings.vibrationEnabled, toggleVibration]);
+
+  const handleToggleHighContrast = useCallback(() => {
+    const next = !settings.highContrast;
+    toggleHighContrast();
+    announce(next ? 'Alto contraste activado.' : 'Alto contraste desactivado.');
+  }, [announce, settings.highContrast, toggleHighContrast]);
 
   return (
     <div
       className={`min-h-screen flex flex-col justify-between font-sans ${
-        settings.highContrast ? 'bg-black text-yellow-300' : 'bg-slate-900 text-slate-100'
+        settings.highContrast ? 'bg-black text-yellow-200' : 'bg-slate-900 text-slate-100'
       }`}
     >
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-amber-300 focus:text-slate-950 focus:font-bold"
+      >
+        Saltar al contenido principal
+      </a>
+
       <div>
-        <Navbar
+        <Header
           currentMode={currentMode}
-          onModeChange={setCurrentMode}
+          onModeChange={handleModeChange}
           settings={settings}
-          onSettingsChange={setSettings}
+          onToggleHand={handleToggleHand}
+          onToggleSpeech={handleToggleSpeech}
+          onToggleVibration={handleToggleVibration}
+          onToggleHighContrast={handleToggleHighContrast}
+          onOpenHelp={() => setHelpOpen(true)}
         />
 
-        <main role="main">
+        <main id="main" tabIndex={-1}>
           {currentMode === 'manual' && (
-            <SignManualView onPracticeLetter={handlePracticeFromManual} />
+            <DictionaryView onPracticeLetter={handlePracticeFromDictionary} onAnnounce={announce} />
           )}
 
           {currentMode === 'game' && (
-            <AcademyGameView
+            <AcademyView
               initialLetter={targetPracticeLetter}
               settings={settings}
+              isResearchMode={isResearchMode}
+              onGoToDictionary={() => handleModeChange('manual')}
+              onAnnounce={announce}
             />
           )}
 
           {currentMode === 'transcription' && (
-            <TranscriptionBoardView settings={settings} />
+            <TranscriberView
+              settings={settings}
+              isResearchMode={isResearchMode}
+              onGoToAcademy={() => handleModeChange('game')}
+              onAnnounce={announce}
+            />
           )}
         </main>
       </div>
 
-      {/* Pie de página con compromisos de privacidad y accesibilidad */}
-      <footer className="border-t border-slate-800 bg-slate-950/80 px-4 py-6 mt-12 text-xs text-slate-400">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Privacidad Total: El video nunca sale de tu navegador</span>
-            </span>
-            <span className="hidden sm:flex items-center gap-1.5 text-slate-300">
-              <Cpu className="w-4 h-4 text-sky-400" />
-              <span>Inferencia de IA Local (MediaPipe + WASM)</span>
-            </span>
-          </div>
+      <Footer />
 
-          <div className="flex items-center gap-1 text-slate-400">
-            <span>Diseñado con</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-            <span>para la inclusión de la Comunidad Sorda y Oyentes</span>
-          </div>
-        </div>
-      </footer>
+      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
     </div>
   );
 };

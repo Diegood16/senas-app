@@ -7,7 +7,9 @@ export interface SignLetter {
   category: SignCategory;
   difficulty: 'Fácil' | 'Media' | 'Avanzada';
   description: string;
-  imagePath: string; // Ruta de la ilustración SVG de la mano
+  imagePath: string;
+  visualOnly?: boolean;
+  movement?: string;
   anatomicalTips: string[];
   commonMistakes: string[];
   visualFeatures: {

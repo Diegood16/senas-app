@@ -8,23 +8,24 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'vocal',
     difficulty: 'Fácil',
     imagePath: '/signs/a.svg',
-    description: 'Puño cerrado mirando al frente con el pulgar erguido descansando al lado del dedo índice.',
+    description:
+      'Puño cerrado mirando al frente con el pulgar erguido descansando al lado del dedo índice.',
     anatomicalTips: [
       'Cierra los 4 dedos (índice, medio, anular y meñique) en un puño.',
       'Mantén el pulgar recto y apoyado pegado al lateral exterior del índice.',
-      'La palma debe apuntar directamente hacia la cámara.'
+      'La palma debe apuntar directamente hacia la cámara.',
     ],
     commonMistakes: [
       'No escondas el pulgar dentro del puño.',
-      'No cruces el pulgar sobre las uñas (eso sería una S).'
+      'No cruces el pulgar sobre las uñas (eso sería una S).',
     ],
     visualFeatures: {
       thumb: 'Extendido al lateral',
       index: 'Completamente doblado',
       middle: 'Completamente doblado',
       ring: 'Completamente doblado',
-      pinky: 'Completamente doblado'
-    }
+      pinky: 'Completamente doblado',
+    },
   },
   {
     id: 'b',
@@ -33,23 +34,24 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/b.svg',
-    description: 'Palma abierta hacia el frente con los 4 dedos juntos y estirados hacia arriba, y el pulgar cruzado sobre la palma.',
+    description:
+      'Palma abierta hacia el frente con los 4 dedos juntos y estirados hacia arriba, y el pulgar cruzado sobre la palma.',
     anatomicalTips: [
       'Extiende el índice, medio, anular y meñique juntos hacia arriba sin separarlos.',
       'Flexiona el pulgar sobre el centro de la palma.',
-      'Mantén la muñeca recta.'
+      'Mantén la muñeca recta.',
     ],
     commonMistakes: [
       'Separar los dedos (deben estar unidos).',
-      'Dejar el pulgar salido hacia un lado en lugar de apoyarlo en la palma.'
+      'Dejar el pulgar salido hacia un lado en lugar de apoyarlo en la palma.',
     ],
     visualFeatures: {
       thumb: 'Cruzado sobre la palma',
       index: 'Extendido vertical',
       middle: 'Extendido vertical',
       ring: 'Extendido vertical',
-      pinky: 'Extendido vertical'
-    }
+      pinky: 'Extendido vertical',
+    },
   },
   {
     id: 'c',
@@ -62,19 +64,19 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     anatomicalTips: [
       'Curva los 4 dedos juntos como si sostuvieras una taza o pelota.',
       'Opón el pulgar a los demás dedos manteniendo un arco visible.',
-      'El espacio entre el pulgar y las yemas debe ser claro y circular.'
+      'El espacio entre el pulgar y las yemas debe ser claro y circular.',
     ],
     commonMistakes: [
       'Cerrar los dedos tocando el pulgar (eso formaría una O).',
-      'Dejar los dedos rectos en ángulo recto.'
+      'Dejar los dedos rectos en ángulo recto.',
     ],
     visualFeatures: {
       thumb: 'Curvado hacia arriba formando arco',
       index: 'Semicurvado',
       middle: 'Semicurvado',
       ring: 'Semicurvado',
-      pinky: 'Semicurvado'
-    }
+      pinky: 'Semicurvado',
+    },
   },
   {
     id: 'd',
@@ -83,23 +85,24 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/d.svg',
-    description: 'Dedo índice apuntando recto hacia arriba, mientras el pulgar toca las yemas del medio, anular y meñique formando un círculo.',
+    description:
+      'Dedo índice apuntando recto hacia arriba, mientras el pulgar toca las yemas del medio, anular y meñique formando un círculo.',
     anatomicalTips: [
       'Estira únicamente el dedo índice hacia arriba.',
       'Une la punta del pulgar con las yemas del dedo medio y anular.',
-      'La palma se orienta hacia adelante o ligeramente en diagonal.'
+      'La palma se orienta hacia adelante o ligeramente en diagonal.',
     ],
     commonMistakes: [
       'Levantar el dedo medio por accidente.',
-      'No tocar el pulgar con los dedos flexionados.'
+      'No tocar el pulgar con los dedos flexionados.',
     ],
     visualFeatures: {
       thumb: 'Toca las puntas de medio y anular',
       index: 'Extendido vertical',
       middle: 'Curvado tocando pulgar',
       ring: 'Curvado tocando pulgar',
-      pinky: 'Curvado'
-    }
+      pinky: 'Curvado',
+    },
   },
   {
     id: 'e',
@@ -108,23 +111,24 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'vocal',
     difficulty: 'Media',
     imagePath: '/signs/e.svg',
-    description: 'Los cuatro dedos doblados hacia abajo tocando el pulgar que está recogido horizontalmente bajo ellos.',
+    description:
+      'Los cuatro dedos doblados hacia abajo tocando el pulgar que está recogido horizontalmente bajo ellos.',
     anatomicalTips: [
       'Dobla las dos primeras falanges de los cuatro dedos hacia la base de la palma.',
       'Coloca el pulgar flexionado por debajo de las yemas sin que sobrepase el meñique.',
-      'Muestra las uñas y nudillos hacia la cámara.'
+      'Muestra las uñas y nudillos hacia la cámara.',
     ],
     commonMistakes: [
       'Cerrar un puño completo apretado.',
-      'Dejar el pulgar por fuera tapando los nudillos.'
+      'Dejar el pulgar por fuera tapando los nudillos.',
     ],
     visualFeatures: {
       thumb: 'Recogido bajo las yemas',
       index: 'Doblado en garra hacia abajo',
       middle: 'Doblado en garra hacia abajo',
       ring: 'Doblado en garra hacia abajo',
-      pinky: 'Doblado en garra hacia abajo'
-    }
+      pinky: 'Doblado en garra hacia abajo',
+    },
   },
   {
     id: 'f',
@@ -133,22 +137,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Media',
     imagePath: '/signs/f.svg',
-    description: 'La yema del dedo índice toca la yema del pulgar formando un círculo (gesto de "ok"), mientras el medio, anular y meñique están estirados hacia arriba.',
+    description:
+      'La yema del dedo índice toca la yema del pulgar formando un círculo (gesto de "ok"), mientras el medio, anular y meñique están estirados hacia arriba.',
     anatomicalTips: [
       'Une la punta del pulgar y el índice en un anillo.',
       'Mantén los otros 3 dedos (medio, anular y meñique) estirados y ligeramente separados hacia arriba.',
-      'Palma mirando al frente.'
+      'Palma mirando al frente.',
     ],
-    commonMistakes: [
-      'Confundir con la letra D.'
-    ],
+    commonMistakes: ['Confundir con la letra D.'],
     visualFeatures: {
       thumb: 'Toca la punta del índice en círculo',
       index: 'Curvado tocando pulgar',
       middle: 'Extendido vertical',
       ring: 'Extendido vertical',
-      pinky: 'Extendido vertical'
-    }
+      pinky: 'Extendido vertical',
+    },
   },
   {
     id: 'g',
@@ -157,22 +160,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Media',
     imagePath: '/signs/g.svg',
-    description: 'Dedo índice y pulgar extendidos hacia un lateral en paralelo, como sosteniendo un pequeño objeto.',
+    description:
+      'Dedo índice y pulgar extendidos hacia un lateral en paralelo, como sosteniendo un pequeño objeto.',
     anatomicalTips: [
       'Extiende el índice y el pulgar apuntando horizontalmente.',
       'Mantén los otros dedos doblados contra la palma.',
-      'El dorso de la mano apunta ligeramente hacia arriba.'
+      'El dorso de la mano apunta ligeramente hacia arriba.',
     ],
-    commonMistakes: [
-      'Tocar las puntas de los dedos.'
-    ],
+    commonMistakes: ['Tocar las puntas de los dedos.'],
     visualFeatures: {
       thumb: 'Extendido en paralelo al índice',
       index: 'Extendido horizontal',
       middle: 'Doblado',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'h',
@@ -181,22 +183,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Media',
     imagePath: '/signs/h.svg',
-    description: 'Dedos índice y medio extendidos juntos horizontalmente, con el pulgar plegado sobre el anular.',
+    description:
+      'Dedos índice y medio extendidos juntos horizontalmente, con el pulgar plegado sobre el anular.',
     anatomicalTips: [
       'Estira el índice y el medio juntos apuntando hacia un costado.',
       'Mantén la mano horizontal.',
-      'Anular y meñique doblados.'
+      'Anular y meñique doblados.',
     ],
-    commonMistakes: [
-      'Separar los dedos o apuntar hacia arriba.'
-    ],
+    commonMistakes: ['Separar los dedos o apuntar hacia arriba.'],
     visualFeatures: {
       thumb: 'Sobre anular',
       index: 'Extendido horizontal',
       middle: 'Extendido horizontal junto al índice',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'i',
@@ -205,22 +206,77 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'vocal',
     difficulty: 'Fácil',
     imagePath: '/signs/i.svg',
-    description: 'Puño cerrado con el dedo meñique apuntando recto hacia arriba y el pulgar sobre los demás dedos.',
+    description:
+      'Puño cerrado con el dedo meñique apuntando recto hacia arriba y el pulgar sobre los demás dedos.',
     anatomicalTips: [
       'Cierra en puño el pulgar, índice, medio y anular.',
       'Estira solo el dedo meñique apuntando al cielo.',
-      'Mantén la mano firme con la palma mirando al frente.'
+      'Mantén la mano firme con la palma mirando al frente.',
+    ],
+    commonMistakes: ['Dejar el pulgar suelto o no flexionar bien los otros dedos.'],
+    visualFeatures: {
+      thumb: 'Cruzado sobre dedos doblados',
+      index: 'Doblado',
+      middle: 'Doblado',
+      ring: 'Doblado',
+      pinky: 'Extendido verticalmente',
+    },
+  },
+  {
+    id: 'j',
+    letter: 'J',
+    name: 'Letra J',
+    category: 'consonante',
+    difficulty: 'Media',
+    imagePath: '/signs/j.svg',
+    visualOnly: true,
+    movement:
+      'Parte de la forma de la I y dibuja una «J» en el aire con el meñique: baja en línea recta y termina con un gancho hacia la izquierda. La imagen fija solo muestra el inicio del gesto.',
+    description:
+      'Puño cerrado con el meñique extendido hacia arriba, como la letra I. La J se completa dibujando un movimiento en el aire con el meñique.',
+    anatomicalTips: [
+      'Cierra los cuatro dedos en puño y extiende únicamente el meñique hacia arriba.',
+      'Mantén el pulgar cruzado sobre los dedos doblados, como en la letra I.',
+      'Sin cambiar la forma del puño, traza la «J» con el meñique y un pequeño giro de muñeca.',
     ],
     commonMistakes: [
-      'Dejar el pulgar suelto o no flexionar bien los otros dedos.'
+      'Quedarse en la postura de la I sin completar el trazo de la J.',
+      'Abrir la mano o mover los demás dedos durante el recorrido.',
     ],
     visualFeatures: {
       thumb: 'Cruzado sobre dedos doblados',
       index: 'Doblado',
       middle: 'Doblado',
       ring: 'Doblado',
-      pinky: 'Extendido verticalmente'
-    }
+      pinky: 'Extendido y dibuja la J',
+    },
+  },
+  {
+    id: 'k',
+    letter: 'K',
+    name: 'Letra K',
+    category: 'consonante',
+    difficulty: 'Media',
+    imagePath: '/signs/k.svg',
+    visualOnly: true,
+    description:
+      'Índice y medio extendidos hacia arriba en forma de «V», con el pulgar apoyado entre las bases de ambos dedos.',
+    anatomicalTips: [
+      'Levanta el índice y el medio separados, apuntando hacia arriba.',
+      'Apoya el pulgar entre las bases o sobre la primera falange de los dos dedos.',
+      'Mantén el anular y el meñique doblados contra la palma.',
+    ],
+    commonMistakes: [
+      'Separar demasiado los dedos y parecerse a una V.',
+      'Dejar el pulgar fuera del espacio entre índice y medio.',
+    ],
+    visualFeatures: {
+      thumb: 'Entre las bases del índice y el medio',
+      index: 'Extendido vertical',
+      middle: 'Extendido vertical separado',
+      ring: 'Doblado',
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'l',
@@ -229,22 +285,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/l.svg',
-    description: 'Forma clara de "L" con el pulgar extendido en horizontal y el índice apuntando en vertical.',
+    description:
+      'Forma clara de "L" con el pulgar extendido en horizontal y el índice apuntando en vertical.',
     anatomicalTips: [
       'Abre un ángulo de 90 grados exactos entre el pulgar y el índice.',
       'Mantén el medio, anular y meñique doblados en puño contra la palma.',
-      'Muestra la palma hacia la cámara.'
+      'Muestra la palma hacia la cámara.',
     ],
-    commonMistakes: [
-      'Cerrar demasiado el pulgar o inclinar el índice.'
-    ],
+    commonMistakes: ['Cerrar demasiado el pulgar o inclinar el índice.'],
     visualFeatures: {
       thumb: 'Extendido en ángulo recto (90°)',
       index: 'Extendido hacia arriba',
       middle: 'Doblado en puño',
       ring: 'Doblado en puño',
-      pinky: 'Doblado en puño'
-    }
+      pinky: 'Doblado en puño',
+    },
   },
   {
     id: 'm',
@@ -257,18 +312,16 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     anatomicalTips: [
       'Dobla índice, medio y anular sobre el pulgar.',
       'El pulgar descansa entre el anular y el meñique.',
-      'Los tres nudillos deben ser claramente visibles.'
+      'Los tres nudillos deben ser claramente visibles.',
     ],
-    commonMistakes: [
-      'Confundir con la N (la N solo cubre dos dedos sobre el pulgar).'
-    ],
+    commonMistakes: ['Confundir con la N (la N solo cubre dos dedos sobre el pulgar).'],
     visualFeatures: {
       thumb: 'Asomando bajo 3 dedos',
       index: 'Doblado sobre pulgar',
       middle: 'Doblado sobre pulgar',
       ring: 'Doblado sobre pulgar',
-      pinky: 'Doblado al lateral'
-    }
+      pinky: 'Doblado al lateral',
+    },
   },
   {
     id: 'n',
@@ -281,18 +334,16 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     anatomicalTips: [
       'Dobla índice y medio sobre el pulgar.',
       'El pulgar descansa entre el dedo medio y el anular.',
-      'Solo dos nudillos cubren el pulgar.'
+      'Solo dos nudillos cubren el pulgar.',
     ],
-    commonMistakes: [
-      'Cubrir tres dedos (eso sería M).'
-    ],
+    commonMistakes: ['Cubrir tres dedos (eso sería M).'],
     visualFeatures: {
       thumb: 'Asomando bajo 2 dedos',
       index: 'Doblado sobre pulgar',
       middle: 'Doblado sobre pulgar',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'o',
@@ -301,22 +352,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'vocal',
     difficulty: 'Fácil',
     imagePath: '/signs/o.svg',
-    description: 'Todos los dedos se curvan y sus yemas tocan la yema del pulgar formando un óvalo o círculo perfecto.',
+    description:
+      'Todos los dedos se curvan y sus yemas tocan la yema del pulgar formando un óvalo o círculo perfecto.',
     anatomicalTips: [
       'Curva los dedos de manera que formen un túnel circular con el pulgar.',
       'Las yemas de todos los dedos se encuentran con la punta del pulgar.',
-      'El orificio circular debe ser visible de frente o en ligero perfil.'
+      'El orificio circular debe ser visible de frente o en ligero perfil.',
     ],
-    commonMistakes: [
-      'Dejar el hueco abierto (eso sería una C).'
-    ],
+    commonMistakes: ['Dejar el hueco abierto (eso sería una C).'],
     visualFeatures: {
       thumb: 'Toca las puntas de los 4 dedos',
       index: 'Curvado tocando pulgar',
       middle: 'Curvado tocando pulgar',
       ring: 'Curvado tocando pulgar',
-      pinky: 'Curvado tocando pulgar'
-    }
+      pinky: 'Curvado tocando pulgar',
+    },
   },
   {
     id: 'p',
@@ -329,18 +379,43 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     anatomicalTips: [
       'Índice apuntando hacia adelante y abajo.',
       'Dedo medio en diagonal con el pulgar tocando la falange media.',
-      'Mano inclinada hacia el suelo.'
+      'Mano inclinada hacia el suelo.',
     ],
-    commonMistakes: [
-      'Apuntar hacia arriba (eso sería una K).'
-    ],
+    commonMistakes: ['Apuntar hacia arriba (eso sería una K).'],
     visualFeatures: {
       thumb: 'Toca falange del medio',
       index: 'Extendido apuntando abajo',
       middle: 'Extendido en diagonal',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
+  },
+  {
+    id: 'q',
+    letter: 'Q',
+    name: 'Letra Q',
+    category: 'consonante',
+    difficulty: 'Media',
+    imagePath: '/signs/q.svg',
+    visualOnly: true,
+    description:
+      'Índice y pulgar extendidos y apuntando hacia abajo, como una «G» invertida, con los demás dedos cerrados.',
+    anatomicalTips: [
+      'Extiende el índice y el pulgar hacia abajo, separados y en paralelo.',
+      'Dobla el medio, el anular y el meñique contra la palma.',
+      'Gira la muñeca para que las puntas apunten al suelo.',
+    ],
+    commonMistakes: [
+      'Apuntar hacia arriba o al frente, que se acerca a la letra G.',
+      'Juntar las puntas del índice y el pulgar hasta formar un círculo.',
+    ],
+    visualFeatures: {
+      thumb: 'Extendido hacia abajo en paralelo',
+      index: 'Extendido apuntando abajo',
+      middle: 'Doblado',
+      ring: 'Doblado',
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'r',
@@ -349,22 +424,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/r.svg',
-    description: 'Dedo medio cruzado sobre el dedo índice, ambos apuntando hacia arriba (gesto de dedos cruzados).',
+    description:
+      'Dedo medio cruzado sobre el dedo índice, ambos apuntando hacia arriba (gesto de dedos cruzados).',
     anatomicalTips: [
       'Estira el índice y cruza el dedo medio por delante de él.',
       'Anular, meñique y pulgar doblados.',
-      'Palma mirando al frente.'
+      'Palma mirando al frente.',
     ],
-    commonMistakes: [
-      'No cruzar los dedos claramente.'
-    ],
+    commonMistakes: ['No cruzar los dedos claramente.'],
     visualFeatures: {
       thumb: 'Sobre anular',
       index: 'Extendido vertical',
       middle: 'Cruzado sobre el índice',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 's',
@@ -373,22 +447,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/s.svg',
-    description: 'Puño cerrado con el pulgar cruzado por encima de los dedos doblados en el centro.',
+    description:
+      'Puño cerrado con el pulgar cruzado por encima de los dedos doblados en el centro.',
     anatomicalTips: [
       'Cierra los 4 dedos en un puño.',
       'Cruza el pulgar firmemente por delante sobre los dedos índice y medio.',
-      'Dorso mirando a la cámara.'
+      'Dorso mirando a la cámara.',
     ],
-    commonMistakes: [
-      'Dejar el pulgar al lateral (eso sería una A).'
-    ],
+    commonMistakes: ['Dejar el pulgar al lateral (eso sería una A).'],
     visualFeatures: {
       thumb: 'Cruzado por delante de los dedos',
       index: 'Doblado en puño',
       middle: 'Doblado en puño',
       ring: 'Doblado en puño',
-      pinky: 'Doblado en puño'
-    }
+      pinky: 'Doblado en puño',
+    },
   },
   {
     id: 't',
@@ -401,18 +474,16 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     anatomicalTips: [
       'Cierra la mano en puño.',
       'Pasa el pulgar entre el índice y el medio para que sobresalga su punta.',
-      'Palma orientada al frente.'
+      'Palma orientada al frente.',
     ],
-    commonMistakes: [
-      'Pasar el pulgar bajo tres dedos (eso sería M).'
-    ],
+    commonMistakes: ['Pasar el pulgar bajo tres dedos (eso sería M).'],
     visualFeatures: {
       thumb: 'Asomando entre índice y medio',
       index: 'Doblado sobre pulgar',
       middle: 'Doblado',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'u',
@@ -421,22 +492,23 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'vocal',
     difficulty: 'Fácil',
     imagePath: '/signs/u.svg',
-    description: 'Dedo índice y dedo medio estirados hacia arriba y pegados uno al lado del otro, con el pulgar sobre el anular y meñique.',
+    description:
+      'Dedo índice y dedo medio estirados hacia arriba y pegados uno al lado del otro, con el pulgar sobre el anular y meñique.',
     anatomicalTips: [
       'Levanta el índice y el medio bien rectos.',
       'Pega ambos dedos entre sí sin dejar espacio entre ellos.',
-      'Cierra anular y meñique con el pulgar descansando sobre ellos.'
+      'Cierra anular y meñique con el pulgar descansando sobre ellos.',
     ],
     commonMistakes: [
-      'Separar el índice y el medio (si los separas, estarías haciendo la letra V).'
+      'Separar el índice y el medio (si los separas, estarías haciendo la letra V).',
     ],
     visualFeatures: {
       thumb: 'Cruzado sobre anular y meñique',
       index: 'Extendido vertical (pegado al medio)',
       middle: 'Extendido vertical (pegado al índice)',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'v',
@@ -445,22 +517,21 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/v.svg',
-    description: 'Dedo índice y medio extendidos hacia arriba separados en forma de "V" (señal de victoria).',
+    description:
+      'Dedo índice y medio extendidos hacia arriba separados en forma de "V" (señal de victoria).',
     anatomicalTips: [
       'Estira el índice y el medio.',
       'Separa claramente ambos dedos formando una letra V.',
-      'Anular, meñique y pulgar permanecen doblados.'
+      'Anular, meñique y pulgar permanecen doblados.',
     ],
-    commonMistakes: [
-      'Juntar los dedos (eso sería la U).'
-    ],
+    commonMistakes: ['Juntar los dedos (eso sería la U).'],
     visualFeatures: {
       thumb: 'Cruzado sobre anular y meñique',
       index: 'Extendido separado',
       middle: 'Extendido separado',
       ring: 'Doblado',
-      pinky: 'Doblado'
-    }
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'w',
@@ -469,23 +540,48 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Media',
     imagePath: '/signs/w.svg',
-    description: 'Tres dedos extendidos hacia arriba (índice, medio y anular) separados entre sí formando una "W".',
+    description:
+      'Tres dedos extendidos hacia arriba (índice, medio y anular) separados entre sí formando una "W".',
     anatomicalTips: [
       'Levanta el índice, medio y anular separados de manera uniforme.',
       'El pulgar sujeta la uña del dedo meñique sobre la palma.',
-      'Palma orientada hacia el frente.'
+      'Palma orientada hacia el frente.',
     ],
-    commonMistakes: [
-      'Permitir que el meñique se levante.',
-      'Juntar los tres dedos.'
-    ],
+    commonMistakes: ['Permitir que el meñique se levante.', 'Juntar los tres dedos.'],
     visualFeatures: {
       thumb: 'Sujeta la punta del meñique',
       index: 'Extendido vertical',
       middle: 'Extendido vertical',
       ring: 'Extendido vertical',
-      pinky: 'Doblado sujeto por pulgar'
-    }
+      pinky: 'Doblado sujeto por pulgar',
+    },
+  },
+  {
+    id: 'x',
+    letter: 'X',
+    name: 'Letra X',
+    category: 'consonante',
+    difficulty: 'Media',
+    imagePath: '/signs/x.svg',
+    visualOnly: true,
+    description:
+      'Puño cerrado con el dedo índice doblado en forma de gancho; el pulgar lo sujeta o descansa sobre la falange.',
+    anatomicalTips: [
+      'Cierra la mano y flexiona el índice por la primera articulación, formando un gancho.',
+      'Apoya el pulgar sobre el lateral o la falange del índice doblado.',
+      'Mantén el índice doblado sin estirarlo por completo.',
+    ],
+    commonMistakes: [
+      'Estirar el índice, que se parecería a la I o a la D.',
+      'Doblar tanto el índice que la mano parezca un puño completamente cerrado.',
+    ],
+    visualFeatures: {
+      thumb: 'Apoyado sobre la falange del índice',
+      index: 'Doblado en forma de gancho',
+      middle: 'Doblado',
+      ring: 'Doblado',
+      pinky: 'Doblado',
+    },
   },
   {
     id: 'y',
@@ -494,21 +590,57 @@ export const DACTYLOLOGY_ALPHABET: SignLetter[] = [
     category: 'consonante',
     difficulty: 'Fácil',
     imagePath: '/signs/y.svg',
-    description: 'Pulgar y meñique completamente extendidos hacia los extremos, mientras índice, medio y anular están cerrados contra la palma.',
+    description:
+      'Pulgar y meñique completamente extendidos hacia los extremos, mientras índice, medio y anular están cerrados contra la palma.',
     anatomicalTips: [
       'Extiende el pulgar hacia un lado y el meñique hacia el lado opuesto al máximo.',
       'Dobla los tres dedos centrales (índice, medio, anular) contra la palma.',
-      'Muñeca firme orientada al frente.'
+      'Muñeca firme orientada al frente.',
     ],
-    commonMistakes: [
-      'No extender suficiente el pulgar o dejar el índice medio abierto.'
-    ],
+    commonMistakes: ['No extender suficiente el pulgar o dejar el índice medio abierto.'],
     visualFeatures: {
       thumb: 'Extendido al lateral máximo',
       index: 'Doblado contra palma',
       middle: 'Doblado contra palma',
       ring: 'Doblado contra palma',
-      pinky: 'Extendido al lateral máximo'
-    }
-  }
+      pinky: 'Extendido al lateral máximo',
+    },
+  },
+  {
+    id: 'z',
+    letter: 'Z',
+    name: 'Letra Z',
+    category: 'consonante',
+    difficulty: 'Media',
+    imagePath: '/signs/z.svg',
+    visualOnly: true,
+    movement:
+      'Con el índice extendido, dibuja una «Z» en el aire: un trazo horizontal, una diagonal descendente y otro trazo horizontal al final. La imagen fija solo muestra la postura de partida.',
+    description:
+      'Índice extendido hacia arriba y los demás dedos doblados. La Z se completa trazando una «Z» en el aire con el índice.',
+    anatomicalTips: [
+      'Extiende el índice y dobla el medio, el anular y el meñique contra la palma.',
+      'Apoya el pulgar sobre los dedos doblados sin abrir la mano.',
+      'Dibuja la «Z» con el índice, manteniendo estable el resto de la mano.',
+    ],
+    commonMistakes: [
+      'Quedarse con el índice quieto y no completar el trazo de la Z.',
+      'Mover los demás dedos o cambiar la forma de la mano durante el recorrido.',
+    ],
+    visualFeatures: {
+      thumb: 'Sobre los dedos doblados',
+      index: 'Extendido y dibuja la Z',
+      middle: 'Doblado',
+      ring: 'Doblado',
+      pinky: 'Doblado',
+    },
+  },
 ];
+
+export const RECOGNIZED_ALPHABET: SignLetter[] = DACTYLOLOGY_ALPHABET.filter(
+  sign => !sign.visualOnly
+);
+
+export const LETTER_BY_LETTER = new Map<string, SignLetter>(
+  DACTYLOLOGY_ALPHABET.map(sign => [sign.letter, sign])
+);

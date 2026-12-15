@@ -8,7 +8,7 @@
 
 El documento maestro de arquitectura de software, especificación de tecnologías, diseño de la estructura de archivos y hoja de ruta (roadmap) se encuentra disponible en:
 
-📄 **[ARQUITECTURA_Y_PLANIFICACION.md](./ARQUITECTURA_Y_PLANIFICACION.md)**
+📄 **[docs/ARQUITECTURA_Y_PLANIFICACION.md](./docs/ARQUITECTURA_Y_PLANIFICACION.md)**
 
 ---
 
@@ -38,11 +38,11 @@ Las posturas ambiguas entre varias letras no se confirman. Los cálculos corrige
 
 En el Transcriptor, pulsa **Comenzar** después del escaneo. Elige ritmo ágil (0,5 s), normal (0,7 s) o pausado (1,1 s), según tu comodidad. Para repetir una letra, retira la mano unos 0,7 s o pulsa **Repetir letra**; para separar palabras, retírala 1,6 s o usa **Espacio**. **Pausar** conserva el texto y editar la pizarra pausa la captura. Si cambia la persona, vuelve a calibrar. **Guardar muestra del transcriptor** descarga mediciones locales de hasta 12 segundos para revisar errores; el texto esperado es opcional y no entrena al sistema.
 
-Ejecuta `npm test` para las comprobaciones sintéticas y `npm run build` para verificar la compilación. Consulta [VERIFICACION.md](./VERIFICACION.md) para conocer resultados y límites.
+Ejecuta `npm test` para las comprobaciones sintéticas con Vitest y `npm run build` para verificar la compilación. Consulta [docs/VERIFICACION.md](./docs/VERIFICACION.md) para conocer resultados y límites.
 
-1. Abre tu terminal en la carpeta del proyecto:
+1. Instala las dependencias del proyecto:
    ```bash
-   cd "C:\Users\Administrator\Desktop\U\DDO\APP"
+   npm install
    ```
 2. Ejecuta el servidor local de desarrollo:
    ```bash
@@ -54,5 +54,4 @@ Ejecuta `npm test` para las comprobaciones sintéticas y `npm run build` para ve
 
 ## 📂 Estado Actual
 
-- **Fase Actual:** Fase 0 - Planificación, Arquitectura y Estrategia Técnica.
-- **Ruta de Trabajo:** `C:\Users\Administrator\Desktop\U\DDO\APP`
+- **Rama activa:** `rediseno` (restauración modular en React + TypeScript + Vite + Tailwind).
