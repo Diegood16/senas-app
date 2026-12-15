@@ -22,15 +22,15 @@ const SectionSkeleton: React.FC = () => (
   <div
     role="status"
     aria-label="Cargando sección"
-    className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
+    className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 min-h-[820px]"
   >
     <div className="space-y-3 max-w-2xl">
       <div className="h-12 w-3/4 rounded-card bg-surface border border-border animate-pulse" />
       <div className="h-5 w-2/3 rounded-full bg-elevated animate-pulse" />
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-      <div className="lg:col-span-7 h-80 rounded-panel bg-surface border border-border animate-pulse" />
-      <div className="lg:col-span-5 h-80 rounded-panel bg-surface border border-border animate-pulse" />
+      <div className="lg:col-span-7 h-[540px] rounded-panel bg-surface border border-border animate-pulse" />
+      <div className="lg:col-span-5 h-[540px] rounded-panel bg-surface border border-border animate-pulse" />
     </div>
   </div>
 );
