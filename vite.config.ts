@@ -79,9 +79,48 @@ function localMediapipePlugin(): Plugin {
   };
 }
 
+function preloadCriticalFontsPlugin(): Plugin {
+  let base = '/';
+  return {
+    name: 'senalink-preload-critical-fonts',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base || '/';
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        if (!ctx.bundle) return [];
+        const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+        const criticalPatterns = [
+          /figtree-latin-400-normal-.*\.woff2$/,
+          /bricolage-grotesque-latin-800-normal-.*\.woff2$/,
+        ];
+        const tags = [];
+        for (const fileName of Object.keys(ctx.bundle)) {
+          if (criticalPatterns.some(pattern => pattern.test(fileName))) {
+            tags.push({
+              tag: 'link',
+              attrs: {
+                rel: 'preload',
+                as: 'font',
+                type: 'font/woff2',
+                crossorigin: 'anonymous',
+                href: `${normalizedBase}${fileName}`,
+              },
+              injectTo: 'head' as const,
+            });
+          }
+        }
+        return tags;
+      },
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), localMediapipePlugin()],
+  plugins: [react(), localMediapipePlugin(), preloadCriticalFontsPlugin()],
   server: {
     host: true,
     port: 3000,

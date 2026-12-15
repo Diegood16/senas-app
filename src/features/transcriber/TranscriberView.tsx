@@ -382,6 +382,9 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                     <img
                       src={candidateSign.imagePath}
                       alt={`Seña ${candidateSign.letter}`}
+                      width={44}
+                      height={44}
+                      decoding="async"
                       className="w-full h-full object-contain"
                     />
                   ) : (
@@ -602,8 +605,11 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                   <img
                     src={sign.imagePath}
                     alt={`Referencia ASL de la letra ${sign.letter}`}
+                    width={40}
+                    height={40}
                     className="w-10 h-10 object-contain mb-1"
                     loading="lazy"
+                    decoding="async"
                   />
                   <span className="font-display text-label-md font-bold text-on-accent">
                     {sign.letter}

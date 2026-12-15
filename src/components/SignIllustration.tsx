@@ -39,7 +39,10 @@ export const SignIllustration: React.FC<SignIllustrationProps> = ({
         <img
           src={baseImagePath}
           alt={alt ?? `Ilustración de referencia ASL para la letra ${sign.letter}`}
-          className="max-h-full max-w-full object-contain"
+          width={size === 'sm' ? 96 : 220}
+          height={size === 'sm' ? 96 : 220}
+          decoding="async"
+          className="max-h-full max-w-full w-auto h-auto object-contain"
         />
 
         {isDynamic && (

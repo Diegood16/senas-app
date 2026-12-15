@@ -1,15 +1,39 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AppMode } from './types/game';
 import { Header } from './components/Header';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Footer } from './components/Footer';
 import { HelpDialog } from './components/HelpDialog';
-import { DictionaryView } from './features/dictionary/DictionaryView';
-import { AcademyView } from './features/academy/AcademyView';
-import { TranscriberView } from './features/transcriber/TranscriberView';
 import { TextToSpeechHelper } from './lib/accessibility/speech';
 import { useSettings } from './hooks/useSettings';
 import { useReducedMotion } from './hooks/useReducedMotion';
+
+const DictionaryView = lazy(() =>
+  import('./features/dictionary/DictionaryView').then(m => ({ default: m.DictionaryView }))
+);
+const AcademyView = lazy(() =>
+  import('./features/academy/AcademyView').then(m => ({ default: m.AcademyView }))
+);
+const TranscriberView = lazy(() =>
+  import('./features/transcriber/TranscriberView').then(m => ({ default: m.TranscriberView }))
+);
+
+const SectionSkeleton: React.FC = () => (
+  <div
+    role="status"
+    aria-label="Cargando sección"
+    className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
+  >
+    <div className="space-y-3 max-w-2xl">
+      <div className="h-12 w-3/4 rounded-card bg-surface border border-border animate-pulse" />
+      <div className="h-5 w-2/3 rounded-full bg-elevated animate-pulse" />
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+      <div className="lg:col-span-7 h-80 rounded-panel bg-surface border border-border animate-pulse" />
+      <div className="lg:col-span-5 h-80 rounded-panel bg-surface border border-border animate-pulse" />
+    </div>
+  </div>
+);
 
 const MODE_LABELS: Record<AppMode, string> = {
   manual: 'Diccionario',
@@ -138,28 +162,33 @@ export const App: React.FC = () => {
         />
 
         <main id="main" tabIndex={-1}>
-          {currentMode === 'manual' && (
-            <DictionaryView onPracticeLetter={handlePracticeFromDictionary} onAnnounce={announce} />
-          )}
+          <Suspense fallback={<SectionSkeleton />}>
+            {currentMode === 'manual' && (
+              <DictionaryView
+                onPracticeLetter={handlePracticeFromDictionary}
+                onAnnounce={announce}
+              />
+            )}
 
-          {currentMode === 'game' && (
-            <AcademyView
-              initialLetter={targetPracticeLetter}
-              settings={settings}
-              isResearchMode={isResearchMode}
-              onGoToDictionary={() => handleModeChange('manual')}
-              onAnnounce={announce}
-            />
-          )}
+            {currentMode === 'game' && (
+              <AcademyView
+                initialLetter={targetPracticeLetter}
+                settings={settings}
+                isResearchMode={isResearchMode}
+                onGoToDictionary={() => handleModeChange('manual')}
+                onAnnounce={announce}
+              />
+            )}
 
-          {currentMode === 'transcription' && (
-            <TranscriberView
-              settings={settings}
-              isResearchMode={isResearchMode}
-              onGoToAcademy={() => handleModeChange('game')}
-              onAnnounce={announce}
-            />
-          )}
+            {currentMode === 'transcription' && (
+              <TranscriberView
+                settings={settings}
+                isResearchMode={isResearchMode}
+                onGoToAcademy={() => handleModeChange('game')}
+                onAnnounce={announce}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
 
