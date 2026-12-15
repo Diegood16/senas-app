@@ -57,7 +57,14 @@ const DetectionRingBadge: React.FC<{
   const dashOffset = circumference - (value / 100) * circumference;
 
   return (
-    <div className="flex items-center gap-3 rounded-card bg-surface/95 border border-border px-4 py-3">
+    <div
+      role="progressbar"
+      aria-label="Progreso de confirmación de la letra"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(value)}
+      className="flex items-center gap-3 rounded-card bg-surface/95 border border-border px-4 py-3"
+    >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle
           cx={size / 2}
@@ -126,6 +133,28 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
   const successLockRef = useRef(false);
   const holdEngineRef = useRef(new PoseHoldEngine());
   const samplesRef = useRef(new RecognitionSamples());
+  const lastDetectedRef = useRef<string | null>(null);
+  const lastHoldProgressRef = useRef<number>(0);
+  const lastHintRef = useRef<string>('Activa la cámara para comenzar a practicar.');
+
+  const updateDetectionState = useCallback(
+    (nextLetter: string | null, nextProgress: number, nextHint: string) => {
+      const rounded = Math.round(nextProgress);
+      if (lastDetectedRef.current !== nextLetter) {
+        lastDetectedRef.current = nextLetter;
+        setDetectedLetter(nextLetter);
+      }
+      if (lastHoldProgressRef.current !== rounded) {
+        lastHoldProgressRef.current = rounded;
+        setHoldProgress(rounded);
+      }
+      if (lastHintRef.current !== nextHint) {
+        lastHintRef.current = nextHint;
+        setHint(nextHint);
+      }
+    },
+    []
+  );
 
   const targetSign = RECOGNIZED_ALPHABET[currentLetterIdx];
 
@@ -137,11 +166,16 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
     successLockRef.current = false;
     samplesRef.current = new RecognitionSamples();
     holdEngineRef.current.reset();
+    lastHoldProgressRef.current = 0;
+    lastDetectedRef.current = null;
     setHoldProgress(0);
     setIsSuccess(false);
     setDetectedLetter(null);
     setSampleMessage('');
-    if (nextHint) setHint(nextHint);
+    if (nextHint) {
+      lastHintRef.current = nextHint;
+      setHint(nextHint);
+    }
   }, []);
 
   useEffect(() => {
@@ -217,20 +251,22 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
 
       if (!landmarks) {
         samplesRef.current.add(now, null, null, { tracking });
-        setDetectedLetter(null);
         const state = holdEngineRef.current.process(
           null,
           targetSign.letter,
           now,
           settings.holdTimeMs || 800
         );
-        setHoldProgress(state.progress);
         const hints: Partial<Record<CameraTrackingState, string>> = {
           calibrating: 'Completa el escaneo general de la mano para empezar.',
           'poor-quality': 'Seguimiento insuficiente. Revisa el encuadre y la iluminación.',
           absent: 'Coloca tu mano dentro del encuadre.',
         };
-        setHint(hints[tracking] || 'Muestra tu mano frente a la cámara.');
+        updateDetectionState(
+          null,
+          state.progress,
+          hints[tracking] || 'Muestra tu mano frente a la cámara.'
+        );
         return;
       }
 
@@ -244,28 +280,28 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
       samplesRef.current.add(now, landmarks, result?.letter || null, { tracking });
 
       if (result) {
-        setDetectedLetter(result.letter || null);
-        setHint(result.hint);
         const state = holdEngineRef.current.process(
           result.letter || null,
           targetSign.letter,
           now,
           settings.holdTimeMs || 800
         );
-        setHoldProgress(state.progress);
+        updateDetectionState(result.letter || null, state.progress, result.hint);
         if (state.confirmed && !isSuccess) {
           triggerSuccessCelebration();
         }
       } else {
-        setDetectedLetter(null);
         const state = holdEngineRef.current.process(
           null,
           targetSign.letter,
           now,
           settings.holdTimeMs || 800
         );
-        setHoldProgress(state.progress);
-        setHint('No se pudo medir la postura. Revisa el encuadre y la iluminación.');
+        updateDetectionState(
+          null,
+          state.progress,
+          'No se pudo medir la postura. Revisa el encuadre y la iluminación.'
+        );
       }
     },
     [
@@ -274,6 +310,7 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
       settings.holdTimeMs,
       targetSign.letter,
       triggerSuccessCelebration,
+      updateDetectionState,
     ]
   );
 

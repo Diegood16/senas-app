@@ -60,9 +60,33 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
   const samplesRef = useRef(new RecognitionSamples(12000, 160));
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previousTrackingRef = useRef<CameraTrackingState>('calibrating');
+  const lastCandidateRef = useRef<string | null>(null);
+  const lastHoldProgressRef = useRef<number>(0);
+  const lastHintRef = useRef<string>('Completa el escaneo y pulsa Comenzar.');
+
+  const updateDetectionUi = useCallback(
+    (candidate: string | null, progress: number, nextHint: string) => {
+      const rounded = Math.round(progress);
+      if (lastCandidateRef.current !== candidate) {
+        lastCandidateRef.current = candidate;
+        setCandidateLetter(candidate);
+      }
+      if (lastHoldProgressRef.current !== rounded) {
+        lastHoldProgressRef.current = rounded;
+        setHoldProgress(rounded);
+      }
+      if (lastHintRef.current !== nextHint) {
+        lastHintRef.current = nextHint;
+        setRecognitionHint(nextHint);
+      }
+    },
+    []
+  );
 
   const interrupt = useCallback(() => {
     engineRef.current.interrupt();
+    lastHoldProgressRef.current = 0;
+    lastCandidateRef.current = null;
     setHoldProgress(0);
     setCandidateLetter(null);
   }, []);
@@ -100,9 +124,6 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
         paused: false,
       });
 
-      setCandidateLetter(decision.candidate);
-      setHoldProgress(decision.progress);
-
       const messages: Partial<Record<typeof decision.state, string>> = {
         calibrating: 'Completa el escaneo general antes de deletrear.',
         'poor-quality': 'Seguimiento insuficiente. Revisa el encuadre y la iluminación.',
@@ -113,18 +134,24 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
         confirmed: `Letra registrada: ${decision.confirmedLetter}`,
         ambiguous: result?.hint || 'Postura ambigua o no reconocida. Ajusta la mano.',
       };
-      setRecognitionHint(messages[decision.state] || 'Muestra la mano frente a la cámara.');
+      updateDetectionUi(
+        decision.candidate,
+        decision.progress,
+        messages[decision.state] || 'Muestra la mano frente a la cámara.'
+      );
 
       if (decision.confirmedLetter) {
         setLastEmittedLetter(decision.confirmedLetter);
         setFullSentence(prev => prev + decision.confirmedLetter);
         Haptics.subtle(settings.vibrationEnabled);
+        onAnnounce(`Letra ${decision.confirmedLetter} añadida a la pizarra.`);
       }
       if (decision.addSpace) {
         setFullSentence(prev => (prev && !prev.endsWith(' ') ? prev + ' ' : prev));
+        onAnnounce('Espacio añadido entre palabras.');
       }
     },
-    [isPaused, settings.handDominance, settings.vibrationEnabled]
+    [isPaused, onAnnounce, settings.handDominance, settings.vibrationEnabled, updateDetectionUi]
   );
 
   useEffect(() => {

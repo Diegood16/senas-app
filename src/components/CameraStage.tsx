@@ -118,6 +118,34 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
     const onRecalibrateRef = useRef(onRecalibrate);
     const onStopRef = useRef(onStop);
     const onAnnounceRef = useRef(onAnnounce);
+    const lastCalProgressRef = useRef<number>(getCalibration(isMirrored) ? 100 : 0);
+    const lastCalMsgRef = useRef<string>(
+      'Muestra la palma abierta con los cinco dedos extendidos.'
+    );
+    const lastQualityMsgRef = useRef<string>(
+      'Mano calibrada. Si cambian la posición o la luz, vuelve a calibrar.'
+    );
+
+    const updateCalibrationProgress = useCallback((value: number) => {
+      if (lastCalProgressRef.current !== value) {
+        lastCalProgressRef.current = value;
+        setCalibrationProgress(value);
+      }
+    }, []);
+
+    const updateCalibrationMessage = useCallback((msg: string) => {
+      if (lastCalMsgRef.current !== msg) {
+        lastCalMsgRef.current = msg;
+        setCalibrationMessage(msg);
+      }
+    }, []);
+
+    const updateQualityMessage = useCallback((msg: string) => {
+      if (lastQualityMsgRef.current !== msg) {
+        lastQualityMsgRef.current = msg;
+        setQualityMessage(msg);
+      }
+    }, []);
 
     isMirroredRef.current = isMirrored;
     onFrameRef.current = onLandmarksDetected;
@@ -162,13 +190,13 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         const isCal = Boolean(getCalibration(isMirroredRef.current));
         calibratedRef.current = isCal;
         setCalibrated(isCal);
-        setCalibrationProgress(isCal ? 100 : 0);
+        updateCalibrationProgress(isCal ? 100 : 0);
         setLayer('inactive');
         if (wasRunning && notifyStop) {
           onStopRef.current?.();
         }
       },
-      [dispose, stopCamera]
+      [dispose, stopCamera, updateCalibrationProgress]
     );
 
     const stopInternalRef = useRef(stopInternal);
@@ -203,25 +231,27 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         if (landmarks) {
           const quality = handQuality(landmarks);
           if (quality) {
-            setQualityMessage(quality);
+            updateQualityMessage(quality);
             onFrameRef.current(null, 'poor-quality');
           } else {
             const feedback = distanceFeedback(landmarks, getCalibration(mirrored));
-            setQualityMessage(feedback || 'Muestra una mano completa frente a la cámara.');
+            updateQualityMessage(feedback || 'Muestra una mano completa frente a la cámara.');
             onFrameRef.current(landmarks, 'ready');
           }
         } else {
-          setQualityMessage('Muestra una mano completa frente a la cámara.');
+          updateQualityMessage('Muestra una mano completa frente a la cámara.');
           onFrameRef.current(null, 'absent');
         }
       } else if (landmarks) {
         const state = calibrationSessionRef.current.process(landmarks, mirrored, now);
-        setCalibrationMessage(state.message);
-        setCalibrationProgress(Math.round(state.progress));
+        updateCalibrationMessage(state.message);
+        updateCalibrationProgress(Math.round(state.progress));
         if (state.done) {
           calibratedRef.current = true;
           setCalibrated(true);
-          setQualityMessage('Mano calibrada. Si cambian la posición o la luz, vuelve a calibrar.');
+          updateQualityMessage(
+            'Mano calibrada. Si cambian la posición o la luz, vuelve a calibrar.'
+          );
           onAnnounceRef.current?.(
             'Escaneo completo. Ya puedes practicar cualquier letra del catálogo.'
           );
@@ -229,15 +259,15 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
         onFrameRef.current(null, 'calibrating');
       } else {
         calibrationSessionRef.current.process(null, mirrored, now);
-        setCalibrationMessage('Muestra una mano completa frente a la cámara.');
-        setCalibrationProgress(0);
+        updateCalibrationMessage('Muestra una mano completa frente a la cámara.');
+        updateCalibrationProgress(0);
         onFrameRef.current(null, 'calibrating');
       }
 
       if (activeRef.current) {
         rafRef.current = requestAnimationFrame(renderLoop);
       }
-    }, [detectForVideo]);
+    }, [detectForVideo, updateCalibrationMessage, updateCalibrationProgress, updateQualityMessage]);
 
     const activate = useCallback(async () => {
       if (activeRef.current || startingRef.current) return;
@@ -326,9 +356,9 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       calibratedRef.current = isCal;
       calibrationSessionRef.current = new CalibrationSession();
       setCalibrated(isCal);
-      setCalibrationProgress(isCal ? 100 : 0);
-      setCalibrationMessage('Muestra la palma abierta con los cinco dedos extendidos.');
-    }, [isMirrored]);
+      updateCalibrationProgress(isCal ? 100 : 0);
+      updateCalibrationMessage('Muestra la palma abierta con los cinco dedos extendidos.');
+    }, [isMirrored, updateCalibrationMessage, updateCalibrationProgress]);
 
     useEffect(() => {
       return () => {
@@ -351,8 +381,8 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       calibrationSessionRef.current = new CalibrationSession();
       calibratedRef.current = false;
       setCalibrated(false);
-      setCalibrationProgress(0);
-      setCalibrationMessage(
+      updateCalibrationProgress(0);
+      updateCalibrationMessage(
         'Escaneo reiniciado. Muestra la palma abierta, con los dedos extendidos y la mano quieta.'
       );
       onRecalibrateRef.current?.();
