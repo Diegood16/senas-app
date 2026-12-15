@@ -1,26 +1,40 @@
 import React from 'react';
-import { ShieldCheck, Cpu, Heart } from 'lucide-react';
+import { Cpu, ShieldCheck } from 'lucide-react';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenLimits: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenLimits }) => {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950/80 px-4 py-6 mt-12 text-xs text-slate-400">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-            <span>Privacidad total: el video nunca sale de tu navegador</span>
-          </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <Cpu className="w-4 h-4 text-sky-400" aria-hidden="true" />
-            <span>Inferencia local con MediaPipe y WebAssembly</span>
-          </span>
+    <footer id="limites" className="border-t border-border bg-surface mt-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-label-md text-text-soft">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+              <span>Privacidad total: el video nunca sale de tu navegador.</span>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-accent-text shrink-0" aria-hidden="true" />
+              <span>Inferencia local con MediaPipe y WebAssembly.</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenLimits}
+            className="min-h-[44px] px-4 py-2 rounded-full border border-border-strong bg-elevated hover:border-accent-text text-label-md font-semibold text-text self-start md:self-auto transition-colors duration-200"
+          >
+            Privacidad y límites del prototipo
+          </button>
         </div>
 
-        <div className="flex items-center gap-1 text-slate-400">
-          <span>Diseñado con</span>
-          <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" aria-hidden="true" />
-          <span>para la comunidad Sorda y oyentes</span>
-        </div>
+        <p className="text-label-md text-text-muted">
+          Alcance: 26 letras ASL de consulta (21 reconocibles con cámara; J, K, Q, X y Z solo
+          consulta). Las reglas geométricas no cuentan todavía con una precisión medida en pruebas
+          con personas reales ni sustituyen la enseñanza de una lengua de señas completa.
+        </p>
       </div>
     </footer>
   );

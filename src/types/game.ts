@@ -1,4 +1,5 @@
 export type AppMode = 'manual' | 'game' | 'transcription';
+export type ThemePreference = 'system' | 'dark' | 'light';
 
 export interface GameScoreState {
   currentScore: number;
@@ -13,7 +14,7 @@ export interface EvaluationResult {
   confidence: number;
   isCorrect: boolean;
   message: string;
-  holdProgress: number; // 0 a 100% (tiempo sostenido de la seña)
+  holdProgress: number;
 }
 
 export interface GameSettings {
@@ -23,4 +24,5 @@ export interface GameSettings {
   soundEnabled: boolean;
   vibrationEnabled: boolean;
   speechEnabled: boolean;
+  theme: ThemePreference;
 }

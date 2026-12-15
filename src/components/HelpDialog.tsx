@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Camera, ShieldCheck, Info, X } from 'lucide-react';
+import { Camera, Cpu, ShieldCheck, X } from 'lucide-react';
 
 interface HelpDialogProps {
   open: boolean;
@@ -30,75 +30,72 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({ open, onClose }) => {
       onClick={event => {
         if (event.target === dialogRef.current) onClose();
       }}
-      className="bg-slate-900 text-slate-100 border border-slate-700 rounded-3xl p-0 max-w-2xl w-[calc(100%-2rem)] backdrop:bg-black/75 shadow-2xl"
+      className="bg-surface text-text border border-border rounded-panel p-0 max-w-2xl w-[calc(100%-2rem)] backdrop:bg-camera/80 shadow-2xl"
     >
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-        <h2 id="help-title" className="text-lg font-bold text-white">
-          Ayuda, privacidad y límites
+      <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+        <h2 id="help-title" className="font-display text-xl font-bold text-text">
+          Privacidad, ayuda y límites
         </h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar ayuda"
-          className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition"
+          aria-label="Cerrar ventana de privacidad y límites"
+          className="w-11 h-11 rounded-full bg-elevated border border-border-strong text-text hover:border-accent-text inline-flex items-center justify-center transition-colors duration-200"
         >
-          <X className="w-4 h-4" aria-hidden="true" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="p-6 space-y-6 text-sm text-slate-300 leading-relaxed max-h-[75vh] overflow-y-auto">
+      <div className="p-6 space-y-6 text-body text-text-soft leading-relaxed max-h-[75vh] overflow-y-auto">
         <section className="space-y-2">
-          <h3 className="font-bold text-white flex items-center gap-2">
-            <Camera className="w-4 h-4 text-sky-400" aria-hidden="true" />
+          <h3 className="font-display text-lg font-bold text-text flex items-center gap-2">
+            <Camera className="w-5 h-5 text-accent-text" aria-hidden="true" />
             <span>Cómo usar la cámara</span>
           </h3>
           <p>
             En Academia o Transcriptor pulsa <strong>Activar cámara</strong>. Después muestra la
-            palma abierta y quieta para el escaneo general. La letra objetivo no se usa como
-            etiqueta. Para revisar el seguimiento, activa <strong>Ver puntos</strong>; si cambian la
-            luz, la distancia o la persona, pulsa <strong>Recalibrar</strong>.
+            palma abierta y quieta para calibrar proporciones de tu mano. La letra objetivo no se
+            usa como etiqueta del clasificador.
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-300">
-            <li>El permiso se solicita solo cuando pulsas un botón.</li>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>El permiso de cámara se solicita únicamente cuando pulsas el botón.</li>
+            <li>El video, los 21 puntos y las mediciones se procesan dentro de tu navegador.</li>
             <li>
-              El video, los puntos y las mediciones se procesan íntegramente en tu dispositivo.
-            </li>
-            <li>
-              Al cambiar de sección o pulsar <strong>Detener cámara</strong>, el stream se apaga y
-              el bucle de reconocimiento se cancela.
+              Al cambiar de sección o pulsar <strong>Detener</strong>, el stream de video se apaga y
+              el bucle de detección se detiene por completo.
             </li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-bold text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+          <h3 className="font-display text-lg font-bold text-text flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-success" aria-hidden="true" />
             <span>Privacidad y límites honestos</span>
           </h3>
           <p>
-            No se envían video, fotogramas, mediciones, texto ni muestras a terceros. La lectura por
-            voz usa la síntesis del navegador. No se promete un porcentaje de precisión medido con
-            personas reales y la calibración no elimina diferencias de movilidad, iluminación o
-            perspectiva.
+            No se envían video, fotogramas, mediciones ni texto a servidores externos. La lectura
+            por voz utiliza la síntesis local de tu navegador. No se promete un porcentaje de
+            precisión medido con personas reales: el reconocimiento depende de reglas geométricas
+            que pueden fallar por oclusión, iluminación, perspectiva extrema o diferencias de
+            movilidad.
           </p>
           <p>
-            Las ilustraciones son referencias del alfabeto manual ASL (Dominio Público); no
-            representan LSCh ni una lengua de señas completa. El catálogo de consulta tiene 26
-            letras; 21 están habilitadas para reconocimiento y cinco (J, K, Q, X y Z) son solo
-            consulta visual.
+            El diccionario incluye las 26 letras del alfabeto manual ASL (Dominio Público); 21 están
+            habilitadas para reconocimiento con cámara y 5 (J, K, Q, X y Z) son solo consulta
+            visual. No representa LSCh ni una lengua de señas completa.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-bold text-white flex items-center gap-2">
-            <Info className="w-4 h-4 text-sky-400" aria-hidden="true" />
+          <h3 className="font-display text-lg font-bold text-text flex items-center gap-2">
+            <Cpu className="w-5 h-5 text-accent-text" aria-hidden="true" />
             <span>Procesamiento 100 % local</span>
           </h3>
           <p>
             La cámara requiere un contexto seguro (<strong>HTTPS</strong> o{' '}
-            <strong>localhost</strong>). Tanto los binarios WebAssembly de MediaPipe como el modelo{' '}
-            <code>hand_landmarker</code> se sirven localmente desde esta misma aplicación y solo se
-            cargan cuando decides activar la cámara.
+            <strong>localhost</strong>). Los binarios WebAssembly de MediaPipe y el modelo{' '}
+            <code>hand_landmarker</code> están alojados en esta misma aplicación y se cargan bajo
+            demanda al activar la cámara.
           </p>
         </section>
       </div>

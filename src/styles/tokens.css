@@ -1,0 +1,78 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: 16 22 20;
+  --surface: 23 33 30;
+  --elevated: 31 44 40;
+  --border: 38 51 46;
+  --border-strong: 102 118 110;
+  --camera: 10 15 13;
+  --text: 237 241 236;
+  --text-soft: 201 212 205;
+  --text-muted: 169 182 175;
+  --inactive: 111 125 118;
+  --accent: 215 242 92;
+  --accent-hover: 230 247 138;
+  --accent-pressed: 195 222 63;
+  --on-accent: 16 22 20;
+  --accent-text: 215 242 92;
+  --danger-surface: 42 26 22;
+  --danger: 255 154 123;
+  --danger-icon: 255 154 123;
+  --danger-text: 235 211 203;
+  --success: 79 209 161;
+  --success-surface: 18 40 31;
+  --illustration-surface: 237 241 236;
+  --illustration-trace: 77 107 0;
+  --focus-ring: var(--accent);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: 243 245 238;
+  --surface: 255 255 255;
+  --elevated: 233 238 229;
+  --border: 211 219 208;
+  --border-strong: 122 136 127;
+  --camera: 10 15 13;
+  --text: 20 32 27;
+  --text-soft: 47 60 53;
+  --text-muted: 76 91 83;
+  --inactive: 122 136 127;
+  --accent: 215 242 92;
+  --accent-hover: 200 224 74;
+  --accent-pressed: 181 204 54;
+  --on-accent: 16 22 20;
+  --accent-text: 77 107 0;
+  --danger-surface: 251 236 231;
+  --danger: 168 50 26;
+  --danger-icon: 194 64 31;
+  --danger-text: 92 31 17;
+  --success: 31 107 74;
+  --success-surface: 227 244 235;
+  --illustration-surface: 255 255 255;
+  --illustration-trace: 77 107 0;
+  --focus-ring: var(--accent-text);
+}
+
+[data-contrast='high'] {
+  --border: var(--border-strong);
+}
+
+[data-contrast='high'][data-theme='dark'] {
+  --bg: 9 13 11;
+  --surface: 17 25 22;
+  --elevated: 26 38 34;
+  --text: 255 255 255;
+  --text-soft: 237 241 236;
+  --text-muted: 215 226 220;
+}
+
+[data-contrast='high'][data-theme='light'] {
+  --bg: 255 255 255;
+  --surface: 255 255 255;
+  --elevated: 226 235 229;
+  --text: 0 0 0;
+  --text-soft: 20 32 27;
+  --text-muted: 31 43 38;
+}

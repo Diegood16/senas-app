@@ -264,31 +264,34 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
       id="view-transcription"
       role="tabpanel"
       aria-labelledby="tab-transcription"
-      className="max-w-7xl mx-auto px-4 py-8"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
     >
-      <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 md:p-8 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
-            Deletreo a texto y voz
+      {/* Héroe corto */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="max-w-2xl space-y-2">
+          <h1 className="font-display text-4xl sm:text-[48px] lg:text-[54px] font-extrabold tracking-[-0.02em] leading-[1.06] text-text">
+            Deletreo a texto y voz.
           </h1>
-          <p className="text-slate-300 text-sm leading-relaxed">
-            Completa el escaneo de la mano y pulsa Comenzar. Solo se añaden letras que mantienen una
-            postura estable; las lecturas dudosas quedan pendientes y no borran el texto. Puedes
-            pausar, editar, separar palabras y escuchar el resultado.
+          <p className="text-body text-text-muted">
+            Completa el escaneo de la mano y pulsa Comenzar. Solo las posturas estables entran en la
+            pizarra.
           </p>
         </div>
+
         <button
           type="button"
           onClick={onGoToAcademy}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition shrink-0"
+          className="min-h-[44px] px-5 py-2.5 rounded-full bg-surface border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-2 transition-colors duration-200 self-start md:self-auto shrink-0"
         >
-          <Gamepad2 className="w-4 h-4" aria-hidden="true" />
+          <Gamepad2 className="w-4 h-4 text-accent-text" aria-hidden="true" />
           <span>Practicar una letra</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-6 space-y-4">
+      {/* Layout 2 columnas equilibradas */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        {/* Columna izquierda: cámara + controles de captura + detección en vivo */}
+        <div className="lg:col-span-6 flex flex-col gap-4">
           <CameraStage
             ref={cameraRef}
             isMirrored={settings.handDominance === 'Right'}
@@ -310,13 +313,13 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
             ariaLabel="Cámara del transcriptor"
           />
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800/80 p-4 space-y-3">
+          <div className="rounded-panel bg-surface border border-border p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 aria-pressed={!isPaused}
                 onClick={handleToggleRecording}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400 transition"
+                className="min-h-[44px] px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent text-label-md font-semibold inline-flex items-center gap-2 transition-colors duration-200"
               >
                 {isPaused ? (
                   <Play className="w-4 h-4" aria-hidden="true" />
@@ -326,8 +329,8 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                 <span>{isPaused ? 'Comenzar' : 'Pausar'}</span>
               </button>
 
-              <label className="text-xs text-slate-300 flex items-center gap-2">
-                Ritmo
+              <label className="text-label-md font-medium text-text-soft inline-flex items-center gap-2">
+                <span>Ritmo</span>
                 <select
                   value={holdMs}
                   onChange={event => {
@@ -339,7 +342,7 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                     setHoldProgress(0);
                     setRecognitionHint('Ritmo actualizado. La evaluación de postura se reinició.');
                   }}
-                  className="bg-slate-900 rounded-lg border border-slate-600 px-2.5 py-1.5 text-white text-xs"
+                  className="min-h-[44px] bg-elevated rounded-full border border-border-strong px-4 py-2 text-text text-label-md font-medium"
                 >
                   <option value={500}>Ágil · 0,5 s</option>
                   <option value={700}>Normal · 0,7 s</option>
@@ -358,77 +361,83 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                   );
                   onAnnounce('Repetición habilitada.');
                 }}
-                className="rounded-xl border border-slate-600 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 transition"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-label-md font-semibold text-text transition-colors duration-200"
               >
                 Repetir letra
               </button>
             </div>
-            <p className="text-xs text-slate-400">
-              El ritmo se recuerda por mano durante esta sesión. Retira la mano 0,7 s para volver a
-              registrar la misma letra y 1,6 s para separar palabras.
+
+            <p className="text-label-md text-text-muted leading-relaxed">
+              El ritmo se recuerda por mano durante esta sesión. Retira la mano 0,7 s para repetir
+              una letra y 1,6 s para separar palabras.
             </p>
           </div>
 
-          <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1.5 shrink-0">
-                {candidateSign ? (
-                  <img
-                    src={candidateSign.imagePath}
-                    alt={`Seña ${candidateSign.letter}`}
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <span className="text-xl font-bold text-slate-400" aria-hidden="true">
-                    {candidateLetter || '—'}
+          {/* Tarjeta de estado de detección en tiempo real */}
+          <div className="rounded-card bg-surface border border-border p-4 space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-14 h-14 rounded-card bg-illustration-surface border border-border flex items-center justify-center p-1.5 shrink-0">
+                  {candidateSign ? (
+                    <img
+                      src={candidateSign.imagePath}
+                      alt={`Seña ${candidateSign.letter}`}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <span
+                      className="font-display text-2xl font-bold text-on-accent"
+                      aria-hidden="true"
+                    >
+                      {candidateLetter || '—'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <span className="text-label font-medium text-text-muted block">
+                    Letra en detección
                   </span>
-                )}
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-label-md font-semibold text-text"
+                  >
+                    {candidateLetter
+                      ? `Postura candidata: ${candidateLetter}`
+                      : isPaused
+                        ? 'Transcripción en pausa. Pulsa Comenzar.'
+                        : recognitionHint}
+                  </p>
+                </div>
               </div>
 
-              <div className="min-w-0">
-                <span className="text-xs uppercase tracking-wider font-semibold text-slate-400 block">
-                  Letra en detección
-                </span>
-                <p className="text-sm font-medium text-slate-200 truncate">
-                  {candidateLetter
-                    ? `Postura candidata: ${candidateLetter}`
-                    : isPaused
-                      ? 'Transcripción en pausa. Pulsa Comenzar.'
-                      : recognitionHint}
-                </p>
-              </div>
+              <span className="font-display text-label-md font-bold text-accent-text shrink-0">
+                {holdProgress}%
+              </span>
             </div>
 
-            <div className="w-24 shrink-0">
+            <div
+              role="progressbar"
+              aria-label="Progreso de confirmación"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={holdProgress}
+              className="w-full h-2.5 bg-border rounded-full overflow-hidden"
+            >
               <div
-                role="progressbar"
-                aria-label="Progreso de confirmación"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={holdProgress}
-                className="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden"
-              >
-                <div
-                  className="h-full bg-sky-500 transition-all duration-75"
-                  style={{ width: `${holdProgress}%` }}
-                />
-              </div>
-              <p className="text-xs text-slate-400 text-right mt-1" aria-hidden="true">
-                {holdProgress} %
-              </p>
+                className="h-full bg-accent transition-all duration-100"
+                style={{ width: `${holdProgress}%` }}
+              />
             </div>
           </div>
 
-          <p role="status" aria-live="polite" className="text-xs text-slate-300">
-            {isPaused ? 'Transcripción en pausa. El texto se conserva.' : recognitionHint}
-          </p>
-
           {isResearchMode && (
-            <div className="rounded-2xl border border-amber-500/40 bg-slate-800/90 p-4 space-y-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-300 block">
+            <div className="rounded-card border border-border-strong bg-surface p-4 space-y-2.5">
+              <span className="font-display text-label-md font-bold text-accent-text block">
                 Modo investigación local (?investigacion=1)
               </span>
-              <label htmlFor="expected-spelling" className="block text-xs text-slate-300">
+              <label htmlFor="expected-spelling" className="block text-label-md text-text-soft">
                 Texto que intentabas deletrear (opcional, para revisar fallos)
               </label>
               <input
@@ -438,41 +447,157 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                 onFocus={pauseForEditing}
                 onChange={event => setExpectedText(event.target.value)}
                 placeholder="Por ejemplo: HOLA"
-                className="w-full rounded-lg border border-slate-600 bg-slate-900 p-2 text-xs text-white"
+                className="w-full min-h-[44px] rounded-full border border-border-strong bg-elevated px-4 py-2 text-label-md text-text placeholder:text-text-muted"
               />
               <button
                 type="button"
                 onClick={handleSaveSample}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-600 transition"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-2 transition-colors duration-200"
               >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <Download className="w-4 h-4 text-accent-text" aria-hidden="true" />
                 <span>Guardar muestra del transcriptor</span>
               </button>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-label-md text-text-muted leading-relaxed">
                 Guarda en tu equipo hasta 12 segundos de coordenadas de puntos, ritmo, perfil y
                 resultados, junto con el texto esperado opcional y la pizarra actual. Sin fotos ni
                 video; la descarga es estrictamente local y nunca se envía a ningún servidor.
               </p>
               {sampleMessage && (
-                <p role="status" aria-live="polite" className="text-xs text-sky-300">
+                <p role="status" aria-live="polite" className="text-label-md text-accent-text">
                   {sampleMessage}
                 </p>
               )}
             </div>
           )}
+        </div>
 
-          <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-              Guía visual rápida para deletrear
+        {/* Columna derecha: pizarra protagonista + acciones legibles + tira de referencia */}
+        <div className="lg:col-span-6 flex flex-col gap-4">
+          <div
+            aria-labelledby="board-title"
+            className="flex-1 flex flex-col rounded-panel bg-surface border border-border p-6 gap-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+              <div className="flex items-center gap-2.5">
+                <MessageSquare className="w-5 h-5 text-accent-text" aria-hidden="true" />
+                <h2 id="board-title" className="font-display text-xl font-bold text-text">
+                  Pizarra de transcripción
+                </h2>
+              </div>
+
+              {lastEmittedLetter && (
+                <span className="px-3 py-1 rounded-full bg-success-surface border border-success/40 text-label-md font-semibold text-success">
+                  Última letra: <strong>{lastEmittedLetter}</strong>
+                </span>
+              )}
+            </div>
+
+            <div className="flex-1 flex flex-col justify-between rounded-card bg-bg border border-border-strong p-4 sm:p-5 gap-3">
+              <label htmlFor="transcription-text" className="sr-only">
+                Texto transcrito. Editarlo pausa la captura.
+              </label>
+              <textarea
+                ref={boardRef}
+                id="transcription-text"
+                value={fullSentence}
+                onFocus={pauseForEditing}
+                onChange={event => {
+                  interrupt();
+                  setIsPaused(true);
+                  setFullSentence(event.target.value);
+                }}
+                placeholder="Las letras confirmadas aparecerán aquí. También puedes escribir o corregir."
+                spellCheck={false}
+                className="w-full flex-1 min-h-[200px] bg-transparent font-display text-2xl sm:text-3xl font-bold text-text placeholder:text-text-muted leading-relaxed resize-y focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border text-label-md text-text-muted">
+                <span>Editar el texto pausa la captura.</span>
+                {currentWord && (
+                  <span>
+                    Palabra actual:{' '}
+                    <strong className="font-display text-accent-text tracking-wider">
+                      {currentWord}
+                    </strong>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Acciones con estados deshabilitados claramente legibles */}
+            <div
+              className="grid grid-cols-2 sm:grid-cols-5 gap-2.5"
+              aria-label="Acciones de la pizarra"
+            >
+              <button
+                type="button"
+                onClick={handleSpeakText}
+                disabled={!fullSentence.trim() || isSpeaking}
+                className="min-h-[44px] px-3 py-2 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent text-label-md font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-200 disabled:bg-elevated disabled:text-text-muted disabled:border disabled:border-border disabled:cursor-not-allowed"
+              >
+                <Volume2 className="w-4 h-4" aria-hidden="true" />
+                <span>{isSpeaking ? 'Hablando…' : 'Escuchar'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleCopyText()}
+                disabled={!fullSentence.trim()}
+                className="min-h-[44px] px-3 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-text text-label-md font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-200 disabled:bg-elevated/60 disabled:text-text-muted disabled:border-border disabled:cursor-not-allowed"
+              >
+                {copied ? (
+                  <Check className="w-4 h-4 text-success" aria-hidden="true" />
+                ) : (
+                  <Copy className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>{copied ? 'Copiado' : 'Copiar'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddSpace}
+                className="min-h-[44px] px-3 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-text text-label-md font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-200"
+              >
+                <Space className="w-4 h-4" aria-hidden="true" />
+                <span>Espacio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDeleteLast}
+                disabled={!fullSentence}
+                className="min-h-[44px] px-3 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-text text-label-md font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-200 disabled:bg-elevated/60 disabled:text-text-muted disabled:border-border disabled:cursor-not-allowed"
+              >
+                <Delete className="w-4 h-4" aria-hidden="true" />
+                <span>Borrar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClearAll}
+                disabled={!fullSentence}
+                className="col-span-2 sm:col-span-1 min-h-[44px] px-3 py-2 rounded-full bg-danger-surface border border-danger/30 text-danger text-label-md font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-200 hover:border-danger disabled:bg-elevated/60 disabled:text-text-muted disabled:border-border disabled:cursor-not-allowed"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>Limpiar</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Tira de referencia rápida */}
+          <div className="rounded-card bg-surface border border-border p-4 space-y-3">
+            <span className="block text-label-md font-semibold text-text-muted">
+              Guía visual rápida de las 21 letras reconocibles
             </span>
             <div
-              className="flex gap-2 overflow-x-auto pb-2"
+              role="region"
+              tabIndex={0}
+              className="flex gap-2.5 overflow-x-auto pb-2 rounded-card"
               aria-label="Referencia visual de letras"
             >
               {RECOGNIZED_ALPHABET.map(sign => (
                 <div
                   key={sign.id}
-                  className="flex flex-col items-center shrink-0 bg-white border border-slate-200 rounded-xl p-2 w-16 shadow-sm"
+                  className="flex flex-col items-center shrink-0 bg-illustration-surface border border-border rounded-card p-2 w-16"
                 >
                   <img
                     src={sign.imagePath}
@@ -480,124 +605,12 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                     className="w-10 h-10 object-contain mb-1"
                     loading="lazy"
                   />
-                  <span className="text-xs font-bold text-slate-900">{sign.letter}</span>
+                  <span className="font-display text-label-md font-bold text-on-accent">
+                    {sign.letter}
+                  </span>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        <div
-          aria-labelledby="board-title"
-          className="lg:col-span-6 bg-slate-800/80 border border-slate-700 rounded-3xl p-6 lg:p-8 shadow-xl flex flex-col justify-between min-h-[460px]"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-700/60">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-sky-400" aria-hidden="true" />
-                <h2 id="board-title" className="text-lg font-bold text-white">
-                  Pizarra de transcripción
-                </h2>
-              </div>
-
-              {lastEmittedLetter && (
-                <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  Última letra: <strong>{lastEmittedLetter}</strong>
-                </span>
-              )}
-            </div>
-
-            <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800 min-h-[220px] mb-6 flex flex-col justify-between">
-              <div>
-                <label htmlFor="transcription-text" className="sr-only">
-                  Texto transcrito. Editarlo pausa la captura.
-                </label>
-                <textarea
-                  ref={boardRef}
-                  id="transcription-text"
-                  value={fullSentence}
-                  onFocus={pauseForEditing}
-                  onChange={event => {
-                    interrupt();
-                    setIsPaused(true);
-                    setFullSentence(event.target.value);
-                  }}
-                  placeholder="Las letras confirmadas aparecerán aquí. Puedes corregir este texto."
-                  spellCheck={false}
-                  className="w-full min-h-[160px] bg-transparent text-2xl text-white leading-relaxed resize-y focus:outline-none"
-                />
-                <p className="text-xs text-slate-400">
-                  Editar el texto pausa la captura. Pulsa Comenzar para continuar.
-                </p>
-              </div>
-
-              {currentWord && (
-                <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                  <span>Palabra actual</span>
-                  <span className="font-mono text-sky-400 font-bold tracking-widest text-sm">
-                    {currentWord}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div
-            className="grid grid-cols-2 sm:grid-cols-5 gap-2"
-            aria-label="Acciones de la pizarra"
-          >
-            <button
-              type="button"
-              onClick={handleSpeakText}
-              disabled={!fullSentence.trim() || isSpeaking}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Volume2 className="w-4 h-4" aria-hidden="true" />
-              <span>{isSpeaking ? 'Hablando…' : 'Escuchar'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleCopyText()}
-              disabled={!fullSentence.trim()}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {copied ? (
-                <Check className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-              ) : (
-                <Copy className="w-4 h-4" aria-hidden="true" />
-              )}
-              <span>{copied ? 'Copiado' : 'Copiar'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleAddSpace}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold transition"
-            >
-              <Space className="w-4 h-4" aria-hidden="true" />
-              <span>Espacio</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDeleteLast}
-              disabled={!fullSentence}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Delete className="w-4 h-4" aria-hidden="true" />
-              <span>Borrar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleClearAll}
-              disabled={!fullSentence}
-              className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Limpiar</span>
-            </button>
           </div>
         </div>
       </div>

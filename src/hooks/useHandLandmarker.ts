@@ -39,6 +39,19 @@ export function hasWebGLSupport(): boolean {
   }
 }
 
+function readCssColorFromToken(
+  variable: string,
+  targetElement?: HTMLElement | null,
+  alpha?: number
+): string | null {
+  if (typeof document === 'undefined') return null;
+  const source = targetElement ?? document.documentElement;
+  const value = getComputedStyle(source).getPropertyValue(variable).trim();
+  if (!value) return null;
+  const tuple = value.split(/\s+/).join(', ');
+  return alpha !== undefined ? `rgb(${tuple} / ${alpha})` : `rgb(${tuple})`;
+}
+
 export function drawHandLandmarks(
   ctx: CanvasRenderingContext2D,
   landmarks: HandLandmarks,
@@ -47,9 +60,13 @@ export function drawHandLandmarks(
 ): void {
   if (!landmarks || landmarks.length < 21) return;
 
+  const accentStroke = readCssColorFromToken('--accent', ctx.canvas, 0.7) ?? 'CanvasText';
+  const pointFill = readCssColorFromToken('--text', ctx.canvas) ?? 'CanvasText';
+  const borderStroke = readCssColorFromToken('--camera', ctx.canvas) ?? 'Canvas';
+
   ctx.save();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = accentStroke;
 
   for (const [start, end] of HAND_CONNECTIONS) {
     const p1 = landmarks[start];
@@ -65,9 +82,9 @@ export function drawHandLandmarks(
     const isTip = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
     ctx.beginPath();
     ctx.arc(p.x * width, p.y * height, isTip ? 6 : 4, 0, 2 * Math.PI);
-    ctx.fillStyle = isTip ? '#22c55e' : '#f8fafc';
+    ctx.fillStyle = pointFill;
     ctx.fill();
-    ctx.strokeStyle = '#0f172a';
+    ctx.strokeStyle = borderStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }

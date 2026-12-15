@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { CameraStage } from '../../components/CameraStage';
+import { SignIllustration } from '../../components/SignIllustration';
 import { RECOGNIZED_ALPHABET } from '../../data/alphabetData';
 import {
   GestureClassifier,
@@ -19,9 +20,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Download,
   Flame,
-  HelpCircle,
   Sparkles,
   Trophy,
 } from 'lucide-react';
@@ -33,6 +34,67 @@ interface AcademyViewProps {
   onGoToDictionary: () => void;
   onAnnounce: (message: string) => void;
 }
+
+function readCssHex(variable: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  if (!raw) return null;
+  const parts = raw.split(/\s+/).map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  return '#' + parts.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+}
+
+const DetectionRingBadge: React.FC<{
+  letter: string | null;
+  progress: number;
+  isSuccess: boolean;
+}> = ({ letter, progress, isSuccess }) => {
+  const value = isSuccess ? 100 : Math.max(0, Math.min(100, progress));
+  const size = 56;
+  const strokeWidth = 5;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (value / 100) * circumference;
+
+  return (
+    <div className="flex items-center gap-3 rounded-card bg-surface/95 border border-border px-4 py-3">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          className="text-border"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          className={
+            isSuccess
+              ? 'text-success transition-all duration-150'
+              : 'text-accent transition-all duration-150'
+          }
+        />
+      </svg>
+      <div className="min-w-[82px]">
+        <span className="block text-label text-text-muted">Detectando</span>
+        <span className="block font-display text-3xl font-extrabold leading-none text-text">
+          {letter || '—'}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 export const AcademyView: React.FC<AcademyViewProps> = ({
   initialLetter = 'A',
@@ -121,11 +183,14 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
     }
 
     if (!prefersReducedMotion) {
+      const tokenColors = ['--accent', '--success', '--text']
+        .map(readCssHex)
+        .filter((color): color is string => Boolean(color));
       confetti({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.7 },
-        colors: ['#38bdf8', '#818cf8', '#34d399', '#fcd34d'],
+        ...(tokenColors.length > 0 ? { colors: tokenColors } : {}),
       });
     }
 
@@ -236,87 +301,31 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
       id="view-academy"
       role="tabpanel"
       aria-labelledby="tab-academy"
-      className="max-w-7xl mx-auto px-4 py-8"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
     >
-      <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 md:p-8 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
-            Practica la postura con evaluación real
+      {/* Cabecera de Academia */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="max-w-2xl space-y-2">
+          <h1 className="font-display text-4xl sm:text-[48px] lg:text-[54px] font-extrabold tracking-[-0.02em] leading-[1.06] text-text">
+            Practica la postura con evaluación real.
           </h1>
-          <p className="text-slate-300 text-sm leading-relaxed">
-            Elige una letra, activa la cámara y mantén la seña hasta completar la barra. El objetivo
-            orienta las ayudas, pero la letra reconocida se calcula siempre con las reglas
-            geométricas y nunca se fuerza a partir del objetivo.
+          <p className="text-body text-text-muted">
+            Elige una letra, activa la cámara y mantén la seña hasta completar el anillo.
           </p>
         </div>
+
         <button
           type="button"
           onClick={onGoToDictionary}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition shrink-0"
+          className="min-h-[44px] px-5 py-2.5 rounded-full bg-surface border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-2 transition-colors duration-200 self-start md:self-auto shrink-0"
         >
-          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <BookOpen className="w-4 h-4 text-accent-text" aria-hidden="true" />
           <span>Revisar el diccionario</span>
         </button>
       </div>
 
-      <div
-        className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"
-        aria-label="Progreso de la sesión"
-      >
-        <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-            <Trophy className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Puntos
-            </span>
-            <p className="text-xl font-black text-white">{score}</p>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center">
-            <Flame className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Racha actual
-            </span>
-            <p className="text-xl font-black text-white">
-              {streak} <span className="text-xs font-semibold text-slate-400">seguidas</span>
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Mejor racha
-            </span>
-            <p className="text-xl font-black text-white">{bestStreak}</p>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Dominadas
-            </span>
-            <p className="text-xl font-black text-white">
-              {completedList.length} / {RECOGNIZED_ALPHABET.length}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Layout principal: Cámara protagonista a la izquierda + Objetivo a la derecha */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-7 space-y-4">
           <CameraStage
             isMirrored={settings.handDominance === 'Right'}
@@ -330,25 +339,29 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
               resetEvaluation('Cámara detenida. Actívala de nuevo para seguir practicando.')
             }
             onAnnounce={onAnnounce}
+            overlayBadge={
+              <DetectionRingBadge
+                letter={detectedLetter}
+                progress={holdProgress}
+                isSuccess={isSuccess}
+              />
+            }
             ariaLabel="Cámara de Academia"
           />
 
+          {/* Retroalimentación accesible debajo de la cámara */}
           <div
-            className={`p-4 rounded-2xl border transition ${
-              isSuccess
-                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200'
-                : holdProgress > 0
-                  ? 'bg-sky-950/40 border-sky-500/50 text-sky-200'
-                  : 'bg-slate-800/80 border-slate-700 text-slate-300'
+            className={`rounded-card border p-4 space-y-3 transition-colors duration-200 ${
+              isSuccess ? 'bg-success-surface border-success/40' : 'bg-surface border-border'
             }`}
           >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-label-md font-semibold text-text-muted">
                 Estado de la detección
               </span>
               {detectedLetter && !isSuccess && (
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200 font-mono">
-                  Letra detectada: <strong className="text-sky-400">{detectedLetter}</strong>
+                <span className="px-3 py-0.5 rounded-full bg-elevated border border-border text-label-md font-semibold text-text">
+                  Detectada: <strong className="text-accent-text">{detectedLetter}</strong>
                 </span>
               )}
             </div>
@@ -356,11 +369,11 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
             <p
               role="status"
               aria-live="polite"
-              className="text-sm font-semibold mb-3 flex items-center gap-2"
+              className="text-body font-semibold text-text flex items-center gap-2"
             >
               {isSuccess ? (
                 <>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
                   <span>¡Excelente! Has dominado la letra {targetSign.letter}.</span>
                 </>
               ) : (
@@ -374,42 +387,80 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={isSuccess ? 100 : holdProgress}
-              className="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden"
+              className="w-full h-2.5 bg-border rounded-full overflow-hidden"
             >
               <div
-                className={`h-full transition-all duration-75 ${
-                  isSuccess ? 'bg-emerald-400' : 'bg-sky-500'
+                className={`h-full transition-all duration-100 ${
+                  isSuccess ? 'bg-success' : 'bg-accent'
                 }`}
                 style={{ width: `${isSuccess ? 100 : holdProgress}%` }}
               />
             </div>
-            <p className="text-xs text-slate-400 mt-1.5 text-right" aria-hidden="true">
-              {isSuccess ? 100 : holdProgress} %
-            </p>
+          </div>
+
+          {/* 4 métricas legibles debajo */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Progreso de la sesión">
+            <div className="rounded-card bg-surface border border-border p-4 space-y-1">
+              <div className="flex items-center justify-between text-label-md text-text-muted">
+                <span>Puntos</span>
+                <Trophy className="w-4 h-4 text-accent-text" aria-hidden="true" />
+              </div>
+              <p className="font-display text-2xl font-extrabold text-text">{score}</p>
+            </div>
+
+            <div className="rounded-card bg-surface border border-border p-4 space-y-1">
+              <div className="flex items-center justify-between text-label-md text-text-muted">
+                <span>Racha</span>
+                <Flame className="w-4 h-4 text-accent-text" aria-hidden="true" />
+              </div>
+              <p className="font-display text-2xl font-extrabold text-text">{streak}</p>
+            </div>
+
+            <div className="rounded-card bg-surface border border-border p-4 space-y-1">
+              <div className="flex items-center justify-between text-label-md text-text-muted">
+                <span>Mejor racha</span>
+                <Sparkles className="w-4 h-4 text-accent-text" aria-hidden="true" />
+              </div>
+              <p className="font-display text-2xl font-extrabold text-text">{bestStreak}</p>
+            </div>
+
+            <div className="rounded-card bg-surface border border-border p-4 space-y-1">
+              <div className="flex items-center justify-between text-label-md text-text-muted">
+                <span>Dominadas</span>
+                <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
+              </div>
+              <p className="font-display text-2xl font-extrabold text-text">
+                {completedList.length}
+                <span className="text-label-md font-semibold text-text-muted">
+                  {' '}
+                  / {RECOGNIZED_ALPHABET.length}
+                </span>
+              </p>
+            </div>
           </div>
 
           {isResearchMode && (
-            <div className="rounded-2xl border border-amber-500/40 bg-slate-800/90 p-4 text-sm text-slate-200 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+            <div className="rounded-card border border-border-strong bg-surface p-4 text-label-md text-text-soft space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-display font-bold text-accent-text">
                   Modo investigación local (?investigacion=1)
                 </span>
                 <button
                   type="button"
                   onClick={handleSaveSample}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-600 transition"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-2 transition-colors duration-200"
                 >
-                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Download className="w-4 h-4 text-accent-text" aria-hidden="true" />
                   <span>Guardar muestra del intento</span>
                 </button>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-label-md text-text-muted leading-relaxed">
                 Guarda en tu equipo un archivo JSON con los últimos 3 segundos de coordenadas de
                 puntos, mano activa, perfil de calibración y letra objetivo. No incluye fotos ni
                 video, y la descarga es estrictamente local: nunca se envía a ningún servidor.
               </p>
               {sampleMessage && (
-                <p role="status" aria-live="polite" className="text-xs text-sky-300">
+                <p role="status" aria-live="polite" className="text-label-md text-accent-text">
                   {sampleMessage}
                 </p>
               )}
@@ -417,83 +468,79 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
           )}
         </div>
 
+        {/* Panel lateral de letra objetivo */}
         <aside
           aria-labelledby="academy-target-heading"
-          className="lg:col-span-5 bg-slate-800/80 border border-slate-700 rounded-3xl p-6 lg:p-8 shadow-xl space-y-6"
+          className="lg:col-span-5 rounded-panel bg-surface border border-border p-6 space-y-6"
         >
-          <div className="flex items-center justify-between">
-            <span
-              id="academy-target-heading"
-              className="text-xs font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/30 px-3 py-1 rounded-full"
-            >
-              Objetivo del nivel
-            </span>
+          <div className="flex items-start gap-4">
+            <SignIllustration
+              sign={targetSign}
+              size="sm"
+              showReplay={false}
+              alt={`Ilustración de referencia ASL para la letra ${targetSign.letter}`}
+            />
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setCurrentLetterIdx(
-                    prev => (prev - 1 + RECOGNIZED_ALPHABET.length) % RECOGNIZED_ALPHABET.length
-                  )
-                }
-                title="Letra anterior"
-                aria-label="Letra anterior"
-                className="p-2 rounded-xl bg-slate-700 text-slate-200 hover:text-white transition"
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <span
+                id="academy-target-heading"
+                className="block text-label-md font-medium text-text-muted"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrentLetterIdx(prev => (prev + 1) % RECOGNIZED_ALPHABET.length)}
-                title="Siguiente letra"
-                aria-label="Siguiente letra"
-                className="p-2 rounded-xl bg-slate-700 text-slate-200 hover:text-white transition"
-              >
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-slate-900/90 p-5 rounded-3xl border border-slate-700/80 flex flex-col sm:flex-row items-center gap-5">
-            <div className="w-32 h-32 bg-white rounded-2xl p-2.5 flex items-center justify-center shrink-0">
-              <img
-                src={targetSign.imagePath}
-                alt={`Ilustración de referencia ASL para la letra ${targetSign.letter}`}
-                className="w-full h-full object-contain"
-              />
-            </div>
-
-            <div className="flex-1 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-2.5 mb-1.5">
-                <span className="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center text-lg font-black text-white">
-                  {targetSign.letter}
-                </span>
-                <h2 className="text-xl font-bold text-white">{targetSign.name}</h2>
+                Objetivo del nivel
+              </span>
+              <h2 className="font-display text-3xl font-extrabold text-text">{targetSign.name}</h2>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentLetterIdx(
+                      prev => (prev - 1 + RECOGNIZED_ALPHABET.length) % RECOGNIZED_ALPHABET.length
+                    )
+                  }
+                  title="Letra anterior"
+                  aria-label="Letra anterior"
+                  className="w-11 h-11 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-text inline-flex items-center justify-center transition-colors duration-200"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentLetterIdx(prev => (prev + 1) % RECOGNIZED_ALPHABET.length)
+                  }
+                  title="Siguiente letra"
+                  aria-label="Siguiente letra"
+                  className="w-11 h-11 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-text inline-flex items-center justify-center transition-colors duration-200"
+                >
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
-              <p className="text-xs text-slate-400 capitalize mb-2">
-                {targetSign.category} · Dificultad {targetSign.difficulty}
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">{targetSign.description}</p>
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <button
               type="button"
               aria-expanded={showTips}
               onClick={() => setShowTips(prev => !prev)}
-              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+              className="min-h-[44px] w-full flex items-center justify-between gap-2 text-label-md font-semibold text-text hover:text-accent-text transition-colors duration-200"
             >
-              <HelpCircle className="w-4 h-4 text-sky-400" aria-hidden="true" />
               <span>{showTips ? 'Ocultar pistas anatómicas' : 'Mostrar pistas anatómicas'}</span>
+              <ChevronDown
+                className={`w-4 h-4 text-text-muted transition-transform duration-200 ${
+                  showTips ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
             </button>
 
             {showTips && (
-              <ul className="space-y-2 bg-slate-900/50 p-4 rounded-2xl border border-slate-700/50">
+              <ul className="space-y-1.5 rounded-card bg-elevated border border-border p-4">
                 {targetSign.anatomicalTips.map((tip, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs text-slate-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400 mt-1.5 shrink-0" />
+                  <li key={idx} className="flex items-start gap-2 text-label-md text-text-soft">
+                    <span className="text-accent-text font-bold" aria-hidden="true">
+                      ·
+                    </span>
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -501,17 +548,17 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
             )}
           </div>
 
-          <div>
+          <div className="space-y-2.5">
             <span
               id="academy-picker-label"
-              className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2"
+              className="block text-label-md font-medium text-text-muted"
             >
               Saltar a otra letra
             </span>
             <div
               role="group"
               aria-labelledby="academy-picker-label"
-              className="flex flex-wrap gap-1.5"
+              className="grid grid-cols-6 gap-2"
             >
               {RECOGNIZED_ALPHABET.map((s, idx) => {
                 const isSelected = idx === currentLetterIdx;
@@ -523,12 +570,12 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
                     aria-current={isSelected ? 'true' : undefined}
                     aria-label={`Letra ${s.letter}${isDone ? ', completada' : ''}${isSelected ? ', objetivo actual' : ''}`}
                     onClick={() => setCurrentLetterIdx(idx)}
-                    className={`w-9 h-9 rounded-xl text-xs font-bold transition flex items-center justify-center ${
+                    className={`min-h-[44px] rounded-xl font-display text-label-md font-bold transition-colors duration-200 flex items-center justify-center border ${
                       isSelected
-                        ? 'bg-sky-500 text-white shadow-md'
+                        ? 'bg-accent text-on-accent border-accent'
                         : isDone
-                          ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-slate-700/60 text-slate-200 hover:bg-slate-700'
+                          ? 'bg-success-surface text-success border-success/40'
+                          : 'bg-elevated text-text border-border hover:border-border-strong'
                     }`}
                   >
                     {s.letter}
@@ -538,9 +585,9 @@ export const AcademyView: React.FC<AcademyViewProps> = ({
             </div>
           </div>
 
-          <p className="text-xs text-slate-400">
-            La letra objetivo solo orienta las indicaciones. Una postura ambigua se rechaza; no se
-            convierte en la letra pedida.
+          <p className="text-label text-text-muted leading-relaxed">
+            La letra objetivo solo orienta las ayudas. Una postura ambigua se rechaza; nunca se
+            fuerza a partir del objetivo.
           </p>
         </aside>
       </div>

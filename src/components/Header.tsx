@@ -1,71 +1,39 @@
 import React, { useRef } from 'react';
-import { AppMode, GameSettings } from '../types/game';
-import {
-  BookOpen,
-  Gamepad2,
-  MessageSquareText,
-  Hand,
-  Volume2,
-  VolumeX,
-  Eye,
-  Vibrate,
-  HelpCircle,
-} from 'lucide-react';
+import { AppMode } from '../types/game';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface HeaderProps {
   currentMode: AppMode;
   onModeChange: (mode: AppMode) => void;
-  settings: GameSettings;
-  onToggleHand: () => void;
-  onToggleSpeech: () => void;
-  onToggleVibration: () => void;
-  onToggleHighContrast: () => void;
-  onOpenHelp: () => void;
+  settingsOpen: boolean;
+  onOpenSettings: () => void;
+  onOpenLimits: () => void;
+  settingsButtonRef: React.RefObject<HTMLButtonElement>;
 }
 
 const TABS: ReadonlyArray<{
   mode: AppMode;
   id: string;
   panelId: string;
-  step: number;
   label: string;
-  Icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    mode: 'manual',
-    id: 'tab-dictionary',
-    panelId: 'view-dictionary',
-    step: 1,
-    label: 'Diccionario',
-    Icon: BookOpen,
-  },
-  {
-    mode: 'game',
-    id: 'tab-academy',
-    panelId: 'view-academy',
-    step: 2,
-    label: 'Academia',
-    Icon: Gamepad2,
-  },
+  { mode: 'manual', id: 'tab-dictionary', panelId: 'view-dictionary', label: 'Diccionario' },
+  { mode: 'game', id: 'tab-academy', panelId: 'view-academy', label: 'Academia' },
   {
     mode: 'transcription',
     id: 'tab-transcription',
     panelId: 'view-transcription',
-    step: 3,
     label: 'Transcriptor',
-    Icon: MessageSquareText,
   },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
   currentMode,
   onModeChange,
-  settings,
-  onToggleHand,
-  onToggleSpeech,
-  onToggleVibration,
-  onToggleHighContrast,
-  onOpenHelp,
+  settingsOpen,
+  onOpenSettings,
+  onOpenLimits,
+  settingsButtonRef,
 }) => {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -82,37 +50,37 @@ export const Header: React.FC<HeaderProps> = ({
     onModeChange(TABS[next].mode);
   };
 
-  const handText = settings.handDominance === 'Right' ? 'derecha' : 'izquierda';
-
   return (
-    <header className="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 px-4 lg:px-8 py-3">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onModeChange('manual')}
-          aria-label="SeñaLink. Ir al diccionario"
-          className="flex items-center gap-3 text-left"
-        >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
-            <Hand className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              SeñaLink
-              <span className="text-xs uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30">
-                Beta
-              </span>
-            </span>
-            <p className="text-xs text-slate-400">Accesibilidad e inclusión comunitaria</p>
-          </div>
-        </button>
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onModeChange('manual')}
+            aria-label="SeñaLink, ir al Diccionario"
+            className="min-h-[44px] inline-flex items-center font-display text-2xl sm:text-[26px] font-extrabold tracking-[-0.02em] text-text"
+          >
+            <span>Se</span>
+            <span className="text-accent-text">ñ</span>
+            <span>aLink</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenLimits}
+            aria-label="Versión Beta: consultar alcance, privacidad y límites"
+            className="min-h-[36px] px-3 py-1 rounded-full border border-border bg-surface text-label font-medium text-text-muted hover:text-text hover:border-border-strong transition-colors duration-200"
+          >
+            Beta
+          </button>
+        </div>
 
         <nav
-          className="flex items-center bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/60"
           role="tablist"
           aria-label="Experiencias de SeñaLink"
+          className="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:inline-flex items-center gap-1 p-1 rounded-full bg-surface border border-border"
         >
-          {TABS.map(({ mode, id, panelId, step, label, Icon }, index) => {
+          {TABS.map(({ mode, id, panelId, label }, index) => {
             const selected = currentMode === mode;
             return (
               <button
@@ -128,97 +96,29 @@ export const Header: React.FC<HeaderProps> = ({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onModeChange(mode)}
                 onKeyDown={event => handleTabKeyDown(event, index)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition ${
+                className={`min-h-[44px] px-3 sm:px-5 rounded-full text-label-md font-semibold transition-colors duration-200 flex items-center justify-center ${
                   selected
-                    ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                    ? 'bg-accent text-on-accent'
+                    : 'text-text-muted hover:text-text hover:bg-elevated'
                 }`}
               >
-                <span className="inline-grid place-items-center w-5 h-5 rounded-full bg-white/15 text-[11px] font-bold">
-                  {step}
-                </span>
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                <span>{label}</span>
+                {label}
               </button>
             );
           })}
         </nav>
 
-        <div
-          className="flex items-center gap-2 flex-wrap justify-end"
-          aria-label="Ajustes de accesibilidad"
-        >
+        <div className="order-2 md:order-3 flex items-center justify-end">
           <button
+            ref={settingsButtonRef}
             type="button"
-            onClick={onToggleHand}
-            aria-pressed={settings.handDominance === 'Right'}
-            aria-label={`Mano: ${handText}. Pulsa para cambiar.`}
-            title="Cambiar la mano activa"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs border border-slate-700 transition"
+            onClick={onOpenSettings}
+            aria-label="Ajustes de accesibilidad y apariencia"
+            aria-haspopup="dialog"
+            aria-expanded={settingsOpen}
+            className="w-11 h-11 rounded-full bg-surface border border-border text-text hover:bg-elevated hover:border-border-strong transition-colors duration-200 inline-flex items-center justify-center"
           >
-            <Hand className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
-            <span>Mano: {handText}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleSpeech}
-            aria-pressed={settings.speechEnabled}
-            aria-label={`Voz: ${settings.speechEnabled ? 'activada' : 'desactivada'}. Pulsa para cambiar.`}
-            title="Activar o desactivar la lectura automática por voz"
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition ${
-              settings.speechEnabled
-                ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {settings.speechEnabled ? (
-              <Volume2 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <VolumeX className="w-4 h-4" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">Voz</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleVibration}
-            aria-pressed={settings.vibrationEnabled}
-            aria-label={`Vibración: ${settings.vibrationEnabled ? 'activada' : 'desactivada'}. Pulsa para cambiar.`}
-            title="Activar o desactivar la vibración"
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition ${
-              settings.vibrationEnabled
-                ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Vibrate className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Vibración</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleHighContrast}
-            aria-pressed={settings.highContrast}
-            aria-label={`Alto contraste: ${settings.highContrast ? 'activado' : 'desactivado'}`}
-            title="Alternar alto contraste"
-            className={`p-2 rounded-lg border text-xs transition ${
-              settings.highContrast
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Eye className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenHelp}
-            aria-label="Ayuda, privacidad y límites"
-            title="Ayuda, privacidad y límites"
-            className="p-2 rounded-lg border bg-slate-800 border-slate-700 text-slate-300 hover:text-white transition"
-          >
-            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>

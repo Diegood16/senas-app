@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppMode } from './types/game';
 import { Header } from './components/Header';
+import { SettingsDialog } from './components/SettingsDialog';
 import { Footer } from './components/Footer';
 import { HelpDialog } from './components/HelpDialog';
 import { DictionaryView } from './features/dictionary/DictionaryView';
@@ -19,15 +20,20 @@ const MODE_LABELS: Record<AppMode, string> = {
 export const App: React.FC = () => {
   const [currentMode, setCurrentMode] = useState<AppMode>('manual');
   const [targetPracticeLetter, setTargetPracticeLetter] = useState<string>('A');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const prefersReducedMotion = useReducedMotion();
   const {
     settings,
+    resolvedTheme,
     isResearchMode,
-    toggleHand,
+    setTheme,
+    setHandDominance,
     toggleSpeech,
     toggleVibration,
     toggleHighContrast,
@@ -79,13 +85,16 @@ export const App: React.FC = () => {
     [handleModeChange]
   );
 
-  const handleToggleHand = useCallback(() => {
-    const nextHand = settings.handDominance === 'Right' ? 'izquierda' : 'derecha';
-    toggleHand();
-    announce(
-      `Mano activa: ${nextHand}. La evaluación se reinició y el texto del transcriptor se conserva.`
-    );
-  }, [announce, settings.handDominance, toggleHand]);
+  const handleChangeHand = useCallback(
+    (hand: 'Right' | 'Left') => {
+      if (hand === settings.handDominance) return;
+      setHandDominance(hand);
+      announce(
+        `Mano activa: ${hand === 'Right' ? 'derecha' : 'izquierda'}. La evaluación se reinició y el texto del transcriptor se conserva.`
+      );
+    },
+    [announce, setHandDominance, settings.handDominance]
+  );
 
   const handleToggleSpeech = useCallback(() => {
     const next = !settings.speechEnabled;
@@ -110,14 +119,10 @@ export const App: React.FC = () => {
   }, [announce, settings.highContrast, toggleHighContrast]);
 
   return (
-    <div
-      className={`min-h-screen flex flex-col justify-between font-sans ${
-        settings.highContrast ? 'bg-black text-yellow-200' : 'bg-slate-900 text-slate-100'
-      }`}
-    >
+    <div className="min-h-screen flex flex-col justify-between bg-bg text-text font-sans">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-amber-300 focus:text-slate-950 focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-accent focus:text-on-accent focus:font-bold"
       >
         Saltar al contenido principal
       </a>
@@ -126,12 +131,10 @@ export const App: React.FC = () => {
         <Header
           currentMode={currentMode}
           onModeChange={handleModeChange}
-          settings={settings}
-          onToggleHand={handleToggleHand}
-          onToggleSpeech={handleToggleSpeech}
-          onToggleVibration={handleToggleVibration}
-          onToggleHighContrast={handleToggleHighContrast}
-          onOpenHelp={() => setHelpOpen(true)}
+          settingsOpen={settingsOpen}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenLimits={() => setHelpOpen(true)}
+          settingsButtonRef={settingsButtonRef}
         />
 
         <main id="main" tabIndex={-1}>
@@ -160,7 +163,26 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      <Footer />
+      <Footer onOpenLimits={() => setHelpOpen(true)} />
+
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        resolvedTheme={resolvedTheme}
+        onChangeHand={handleChangeHand}
+        onChangeTheme={theme => {
+          setTheme(theme);
+          announce(
+            `Tema cambiado a ${theme === 'system' ? 'sistema' : theme === 'light' ? 'claro' : 'oscuro'}.`
+          );
+        }}
+        onToggleSpeech={handleToggleSpeech}
+        onToggleVibration={handleToggleVibration}
+        onToggleHighContrast={handleToggleHighContrast}
+        onOpenLimits={() => setHelpOpen(true)}
+        returnFocusRef={settingsButtonRef}
+      />
 
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
 

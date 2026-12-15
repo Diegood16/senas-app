@@ -9,7 +9,7 @@ import {
 import { CameraTrackingState, HandLandmarks } from '../types/vision';
 import { CameraErrorInfo, describeCameraError, useCamera } from '../hooks/useCamera';
 import { drawHandLandmarks, useHandLandmarker } from '../hooks/useHandLandmarker';
-import { AlertCircle, Camera, Eye, EyeOff, RefreshCw, Sparkles, Square, X } from 'lucide-react';
+import { AlertCircle, Camera, Eye, EyeOff, RefreshCw, Square, X } from 'lucide-react';
 
 export interface CameraStageHandle {
   activate: () => Promise<void>;
@@ -23,10 +23,74 @@ interface CameraStageProps {
   onRecalibrate?: () => void;
   onStop?: () => void;
   onAnnounce?: (message: string) => void;
+  overlayBadge?: React.ReactNode;
   ariaLabel?: string;
 }
 
 type StageLayer = 'inactive' | 'loading' | 'active' | 'error';
+
+const DashedPalmGuide: React.FC<{ className?: string }> = ({ className = 'w-28 h-28' }) => (
+  <svg viewBox="0 0 120 132" fill="none" aria-hidden="true" className={className}>
+    <g
+      stroke="currentColor"
+      strokeWidth="2.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray="6 5"
+    >
+      {/* Palma */}
+      <path d="M34 62 C32 82 38 112 60 114 C82 114 90 96 90 74 L90 54" />
+      {/* Pulgar */}
+      <path d="M34 80 L21 67 C16 62 21 53 28 57 L36 63" />
+      {/* Índice */}
+      <path d="M36 62 L36 28 C36 21 46 21 46 28 L46 58" />
+      {/* Medio */}
+      <path d="M49 58 L49 18 C49 11 60 11 60 18 L60 56" />
+      {/* Anular */}
+      <path d="M63 58 L63 22 C63 15 74 15 74 22 L74 58" />
+      {/* Meñique */}
+      <path d="M77 60 L77 33 C77 27 88 27 88 33 L88 64" />
+    </g>
+  </svg>
+);
+
+const CircularProgress: React.FC<{ value: number; size?: number; strokeWidth?: number }> = ({
+  value,
+  size = 56,
+  strokeWidth = 5,
+}) => {
+  const clamped = Math.max(0, Math.min(100, value));
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        className="text-border"
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={dashOffset}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        className="text-accent transition-all duration-150"
+      />
+    </svg>
+  );
+};
 
 export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>(
   (
@@ -36,6 +100,7 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       onRecalibrate,
       onStop,
       onAnnounce,
+      overlayBadge,
       ariaLabel = 'Cámara de reconocimiento',
     },
     ref
@@ -249,7 +314,6 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       [activate, stopInternal]
     );
 
-    // Al cambiar la mano dominante, sincroniza el estado de calibración de esa mano.
     useEffect(() => {
       const isCal = Boolean(getCalibration(isMirrored));
       calibratedRef.current = isCal;
@@ -259,7 +323,6 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
       setCalibrationMessage('Muestra la palma abierta con los cinco dedos extendidos.');
     }, [isMirrored]);
 
-    // Limpieza estrictamente al desmontar el componente (nunca al re-renderizar).
     useEffect(() => {
       return () => {
         stopInternalRef.current(false);
@@ -290,14 +353,19 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
     };
 
     return (
-      <div aria-label={ariaLabel}>
-        <div className="relative w-full aspect-[4/3] bg-slate-950 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center">
+      <div aria-label={ariaLabel} className="space-y-3">
+        {/* Escenario de cámara siempre oscuro (token --camera) para garantizar contraste */}
+        <div
+          data-theme="dark"
+          data-testid="camera-stage-box"
+          className="relative w-full aspect-[4/5] sm:aspect-[16/10] bg-camera rounded-panel overflow-hidden border border-border flex flex-col"
+        >
           <video
             ref={videoRef}
             playsInline
             muted
             aria-label="Video de la cámara"
-            className={`w-full h-full object-cover ${isMirrored ? 'scale-x-[-1]' : ''} ${
+            className={`absolute inset-0 w-full h-full object-cover ${isMirrored ? 'scale-x-[-1]' : ''} ${
               layer === 'active' ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -310,61 +378,89 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
             }`}
           />
 
+          {/* Estado inactivo (vacío): flujo flex vertical para evitar solapamientos */}
           {layer === 'inactive' && (
-            <div className="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-20 gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
-                <Camera className="w-6 h-6" aria-hidden="true" />
+            <div className="relative z-10 flex-1 flex flex-col justify-between p-4 sm:p-5 gap-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-label text-text-muted">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full bg-inactive shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Cámara apagada · nada se procesa</span>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-white">Activa la cámara para comenzar</h3>
-              <p className="text-xs text-slate-300 max-w-sm leading-relaxed">
-                Se pedirá permiso y se cargará MediaPipe solo al pulsar el botón. Después muestra la
-                palma abierta para el escaneo general.
-              </p>
-              <button
-                type="button"
-                onClick={() => void activate()}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold shadow-lg transition"
-              >
-                <Camera className="w-4 h-4" aria-hidden="true" />
-                <span>Activar cámara</span>
-              </button>
-              <p className="text-[11px] text-slate-400">
-                Procesamiento local. El video nunca sale de tu navegador.
-              </p>
+
+              <div className="flex-1 flex flex-col items-center justify-center text-center max-w-md mx-auto gap-3">
+                <DashedPalmGuide className="w-20 h-20 sm:w-24 sm:h-24 text-accent shrink-0" />
+                <div className="space-y-1">
+                  <h2 className="font-display text-2xl sm:text-[26px] font-bold text-text leading-tight">
+                    Muestra la palma abierta
+                  </h2>
+                  <p className="text-label-md text-text-muted leading-snug">
+                    Primero calibramos tu mano. La cámara se activa solo cuando tú lo pides.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void activate()}
+                  className="min-h-[48px] px-7 py-3 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent font-semibold text-label-md inline-flex items-center gap-2 transition-colors duration-200"
+                >
+                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  <span>Activar cámara</span>
+                </button>
+              </div>
+
+              {overlayBadge && (
+                <div className="flex justify-end pointer-events-none shrink-0">{overlayBadge}</div>
+              )}
             </div>
           )}
 
+          {/* Estado cargando (skeleton en lugar de spinner genérico) */}
           {layer === 'loading' && (
-            <div className="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-20 gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 animate-pulse">
-                <Sparkles className="w-6 h-6 animate-spin" aria-hidden="true" />
+            <div className="absolute inset-0 bg-camera flex flex-col items-center justify-center p-6 text-center z-20 gap-4">
+              <div className="w-full max-w-sm rounded-card bg-surface border border-border p-5 space-y-3 text-left">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-elevated animate-pulse shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-3/4 rounded-full bg-elevated animate-pulse" />
+                    <div className="h-3 w-1/2 rounded-full bg-elevated animate-pulse" />
+                  </div>
+                </div>
+                <p className="text-label-md font-semibold text-text">
+                  Preparando la cámara y el modelo local
+                </p>
+                <p role="status" aria-live="polite" className="text-label-md text-text-muted">
+                  {modelStatus}
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white">Preparando la cámara y el modelo</h3>
-              <p className="text-xs text-slate-300 max-w-sm" role="status" aria-live="polite">
-                {modelStatus}
-              </p>
+
               <button
                 type="button"
                 onClick={() => stopInternal(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-surface border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-2 transition-colors duration-200"
               >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                <X className="w-4 h-4" aria-hidden="true" />
                 <span>Cancelar</span>
               </button>
             </div>
           )}
 
+          {/* Estado error */}
           {layer === 'error' && errorInfo && (
-            <div className="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-20 gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                <AlertCircle className="w-6 h-6" aria-hidden="true" />
+            <div className="absolute inset-0 bg-camera flex flex-col items-center justify-center p-6 text-center z-20 gap-4">
+              <div className="w-full max-w-md rounded-card bg-danger-surface border border-danger/40 p-5 space-y-2.5">
+                <div className="flex items-center justify-center gap-2 text-danger">
+                  <AlertCircle className="w-5 h-5 text-danger-icon shrink-0" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-bold text-danger">{errorInfo.title}</h2>
+                </div>
+                <p className="text-label-md text-danger-text leading-relaxed">{errorInfo.detail}</p>
               </div>
-              <h3 className="text-lg font-bold text-white">{errorInfo.title}</h3>
-              <p className="text-xs text-slate-300 max-w-sm leading-relaxed">{errorInfo.detail}</p>
               <button
                 type="button"
                 onClick={() => void activate()}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg transition"
+                className="min-h-[44px] px-6 py-2.5 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent text-label-md font-semibold inline-flex items-center gap-2 transition-colors duration-200"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 <span>Reintentar</span>
@@ -372,14 +468,15 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
             </div>
           )}
 
+          {/* Barra superior cuando la cámara está activa */}
           {layer === 'active' && (
-            <div className="absolute top-3 inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/85 backdrop-blur border border-slate-700/60 text-xs text-slate-200 shadow">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+            <div className="absolute top-3.5 inset-x-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/95 border border-border text-label font-medium text-text">
+                <span className="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true" />
                 <span>Cámara activa · se procesa en tu dispositivo</span>
               </div>
 
-              <div className="flex items-center gap-1.5 pointer-events-auto">
+              <div className="flex items-center gap-2 pointer-events-auto">
                 <button
                   type="button"
                   onClick={handleToggleSkeleton}
@@ -387,12 +484,12 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
                   aria-label={
                     showSkeleton ? 'Ocultar puntos de seguimiento' : 'Ver puntos de seguimiento'
                   }
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/85 backdrop-blur border border-slate-700/60 text-xs text-slate-200 hover:text-white transition shadow"
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-surface/95 border border-border-strong hover:border-accent-text text-label font-medium text-text inline-flex items-center gap-1.5 transition-colors duration-200"
                 >
                   {showSkeleton ? (
-                    <EyeOff className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+                    <EyeOff className="w-4 h-4 text-accent-text" aria-hidden="true" />
                   ) : (
-                    <Eye className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                    <Eye className="w-4 h-4 text-text-muted" aria-hidden="true" />
                   )}
                   <span>{showSkeleton ? 'Ocultar puntos' : 'Ver puntos'}</span>
                 </button>
@@ -401,49 +498,91 @@ export const CameraStage = React.forwardRef<CameraStageHandle, CameraStageProps>
                   type="button"
                   onClick={() => stopInternal(true)}
                   aria-label="Detener cámara"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/85 backdrop-blur border border-slate-700/60 text-xs text-rose-300 hover:text-white transition shadow"
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-danger-surface/95 border border-danger/40 text-label font-semibold text-danger hover:text-text inline-flex items-center gap-1.5 transition-colors duration-200"
                 >
                   <Square className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Detener</span>
+                  <span>Detener cámara</span>
                 </button>
               </div>
             </div>
           )}
+
+          {/* Guía visual de calibración superpuesta sobre el escenario cuando aún no está calibrada */}
+          {layer === 'active' && !calibrated && (
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-center justify-between gap-4 rounded-card bg-surface/90 border border-border p-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <DashedPalmGuide className="w-12 h-12 text-accent shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-label-md font-semibold text-text">Calibrando palma abierta</p>
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-label text-text-muted truncate"
+                  >
+                    {calibrationMessage}
+                  </p>
+                </div>
+              </div>
+              <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+                <CircularProgress value={calibrationProgress} size={56} strokeWidth={5} />
+                <span className="absolute text-label font-bold text-text">
+                  {calibrationProgress}%
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Tarjeta inferior derecha de detección sobre el video activo */}
+          {overlayBadge && layer === 'active' && calibrated && (
+            <div className="absolute bottom-3.5 right-3.5 z-10 pointer-events-none">
+              {overlayBadge}
+            </div>
+          )}
         </div>
 
+        {/* Bloque de estado y recalibración debajo de la cámara */}
         {(layer === 'active' || layer === 'loading') && (
-          <div className="mt-3 rounded-2xl bg-slate-950 border border-slate-700 p-4 text-white">
+          <div className="rounded-card bg-surface border border-border p-4 space-y-2">
             {!calibrated ? (
-              <div className="space-y-2">
-                <h3 className="font-bold text-sm">Escaneo general de la mano</h3>
-                <p className="text-xs text-slate-300">
-                  Muestra la palma de frente, abre los dedos y mantén la mano quieta. Se miden
-                  palma, proporciones de los dedos y distancia de trabajo; no necesitas hacer
-                  letras.
-                </p>
-                <p role="status" aria-live="polite" className="text-sm text-sky-300">
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-text">
+                    Escaneo general de la mano
+                  </h3>
+                  <span className="text-label-md font-semibold text-accent-text">
+                    {calibrationProgress}%
+                  </span>
+                </div>
+                <p role="status" aria-live="polite" className="text-label-md text-text-soft">
                   {calibrationMessage}
                 </p>
-                <progress
+                <div
+                  role="progressbar"
                   aria-label="Progreso del escaneo de la mano"
-                  value={calibrationProgress}
-                  max={100}
-                  className="w-full h-2"
-                />
-                <p className="text-[11px] text-slate-400">
-                  Medidas locales para todas las letras, válidas durante esta sesión. La distancia
-                  es relativa al tamaño aparente de la palma, no en centímetros.
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={calibrationProgress}
+                  className="w-full h-2.5 rounded-full bg-border overflow-hidden"
+                >
+                  <div
+                    className="h-full bg-accent transition-all duration-150"
+                    style={{ width: `${calibrationProgress}%` }}
+                  />
+                </div>
+                <p className="text-label text-text-muted">
+                  Medidas locales válidas durante esta sesión. La distancia es relativa al tamaño
+                  aparente de la palma, no en centímetros.
                 </p>
-              </div>
+              </>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <p role="status" aria-live="polite" className="text-xs text-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p role="status" aria-live="polite" className="text-label-md text-text-soft">
                   {qualityMessage}
                 </p>
                 <button
                   type="button"
                   onClick={handleRecalibrate}
-                  className="text-xs text-sky-300 underline shrink-0 hover:text-sky-200"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-label-md font-semibold text-text shrink-0 transition-colors duration-200"
                 >
                   Recalibrar
                 </button>
