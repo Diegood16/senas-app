@@ -1,0 +1,79 @@
+---
+title: "SeñaLink: rediseño y arquitectura 100 % local para aprender alfabeto manual ASL en el navegador"
+description: "Cómo convertí un prototipo en un único HTML en una aplicación modular React + TypeScript con MediaPipe WASM local, accesibilidad WCAG 2.2 AA y Lighthouse 99/100."
+date: "2026-12-16"
+tags: ["React", "TypeScript", "MediaPipe", "WebAssembly", "Accesibilidad", "Diseño de Producto"]
+cover: "/og-image.png"
+---
+
+## Problema y contexto
+
+Quien empieza a practicar dactilología (alfabeto manual) suele depender de imágenes estáticas o videos sin retroalimentación sobre su propia postura. Por otro lado, muchas herramientas de visión por computadora suben video a servidores externos, añaden latencia o prometen porcentajes de acierto que no están respaldados por mediciones reales.
+
+**SeñaLink** nació como un prototipo funcional concentrado en un único archivo HTML con estilos genéricos oscuros en tonos azules, sin pruebas automatizadas y cargando MediaPipe desde CDN externos. El objetivo de este proyecto fue transformarlo en un producto web modular, honesto con sus límites, accesible y procesado íntegramente en el dispositivo del usuario.
+
+## Usuarios y objetivos
+
+- **Estudiantes iniciales y personas curiosas** que quieren consultar rápidamente la anatomía de cada letra del alfabeto manual ASL antes de practicar.
+- **Docentes y aprendices** que buscan practicar posturas estáticas frente a la cámara o deletrear palabras cortas a texto y voz sin instalar software ni crear cuentas.
+- **Objetivos clave**:
+  1. Mantener privacidad estricta: el video jamás abandona el navegador y la cámara solo se activa tras acción explícita.
+  2. Construir una identidad visual propia, legible y libre de look de plantilla.
+  3. Garantizar accesibilidad WCAG 2.2 AA verificada con pruebas automatizadas y de teclado.
+  4. Alcanzar carga rápida en el primer pantallazo sin descargar el modelo de visión hasta que el usuario lo pida.
+
+## Decisiones de diseño
+
+### Identidad visual y sistema de tokens
+Reemplacé la paleta azul genérica por un sistema semántico definido como canales RGB en `src/styles/tokens.css` y mapeado en `tailwind.config.js` reemplazando por completo `theme.colors` (eliminando clases de paleta fija por compilación y bloqueando regresiones con una prueba unitaria en Vitest):
+
+- **Modo oscuro base**: verde tinta `#101614`, superficies `#17211E` / `#1F2C28`, acento lima único `#D7F25C` con texto `#101614` (`14.6:1`), coral `#FF9A7B` sobre `#2A1A16` reservado exclusivamente a avisos/errores, y verde `#4FD1A1` para éxito.
+- **Modo claro derivado**: fondo cálido `#F3F5EE`, superficies `#FFFFFF`, y un acento oscuro `#4D6B00` para texto e iconos (`6.14:1` sobre superficie), reservando el lima únicamente como relleno con texto oscuro.
+- **Tipografía local**: `Bricolage Grotesque` (700/800) para titulares y letras protagonistas y `Figtree` (400/500/600) para interfaz y cuerpo, servidas en subconjunto `latin` (`.woff2`) sin depender de Google Fonts.
+
+### Ilustraciones, movimiento y estados de error
+- Las ilustraciones de trazo negro se alojan sobre un panel cálido (`#EDF1EC` en oscuro) en lugar de recuadros blancos duros. Para `J` y `Z` (que requieren movimiento), un componente SVG superpone el trayecto animado sobre la postura de partida (`I` y `D`) con alternativa estática bajo `prefers-reduced-motion` y botón *«Reproducir de nuevo»*.
+- Todos los fallos posibles de cámara y modelo (*permiso denegado*, *sin cámara*, *cámara en uso*, *contexto inseguro*, *sin soporte* y *fallo de carga de MediaPipe*) muestran mensajes claros, botón *«Reintentar»* y un bloque expandible *«Ver detalle»* para diagnóstico sin abrir DevTools.
+
+### Accesibilidad
+- Regiones `aria-live` para cambios relevantes sin saturar en cada fotograma, `role="progressbar"` en anillos y barras, trampa de foco y cierre con `Escape` en Ajustes, foco visible exclusivo con `:focus-visible`, objetivos táctiles mínimos de `44 px` y reflujo limpio hasta `320 px`.
+
+## Decisiones técnicas
+
+- **Geometría normalizada en vez de píxeles**: el clasificador evalúa ángulos articulares y distancias relativas al tamaño de la palma sobre los 21 landmarks 3D de MediaPipe, reduciendo sesgos por tono de piel o fondo.
+- **Calibración por mano y rechazo de ambigüedad**: cada mano dominante (derecha/izquierda) escanea la palma abierta durante la sesión; las posturas ambiguas se rechazan en lugar de forzarse hacia la letra objetivo.
+- **MediaPipe 100 % local con candado en build**: `@mediapipe/tasks-vision` (WASM) y `hand_landmarker.task` se sirven desde `public/mediapipe/`. Un script en `npm run build` compara los hashes SHA-256 contra `node_modules/@mediapipe/tasks-vision/wasm/` y falla la compilación si se desincronizan.
+- **Code splitting y rendimiento**: `React.lazy` por sección (Diccionario, Academia, Transcriptor), importación dinámica de `@mediapipe/tasks-vision` solo al activar la cámara, deduplicación de `setState` por fotograma con `useRef`, precarga de las 2 fuentes críticas y cabeceras `Cache-Control` y `CSP` compatibles con WASM en `vercel.json`.
+
+## Desafíos reales del proceso
+
+1. **Regresión silenciosa de la cámara durante la modularización**: en la migración inicial desde el HTML monolítico, incluir `onStop` en las dependencias del efecto de limpieza desmontaba el stream activo en cada re-render del padre. La solución fue aislar la limpieza exclusivamente al desmontaje (`[]`) con refs estables y añadir pruebas E2E con cámara falsa en Playwright antes de cada commit.
+2. **Desincronización de caché de Tailwind al migrar a canales RGB**: al pasar las variables CSS de hex a canales RGB (`23 33 30`), un servidor `vite` sin reiniciar dejó bordes cayendo a `currentColor` blanco y fondos transparentes. Además de establecer `borderColor.DEFAULT` en Tailwind y `@layer base`, añadimos pruebas Playwright que verifican los valores `rgb(...)` calculados y rechazan cualquier borde en blanco puro.
+3. **Solapamiento en el escenario de cámara**: `<video>` ocupaba espacio dentro del contenedor `flex`, empujando el botón *«Activar cámara»* sobre el indicador *«Detectando»*. Posicionar el video con `absolute inset-0` y estructurar el estado inactivo como un flujo `flex-col justify-between` con espacio reservado eliminó el solapamiento y quedó blindado con una prueba geométrica de `boundingBox()` en escritorio y móvil.
+4. **CLS introducido por `React.lazy`**: al separar el Diccionario en un chunk diferido, el skeleton inicial era más corto que la vista real y desplazaba el pie de página (`CLS: 0.13` en escritorio). Ajustar la altura mínima del skeleton (`min-h-[820px]`) devolvió `CLS` a `0`.
+
+## Limitaciones honestas
+
+- Solo cubre el alfabeto manual **ASL** (no LSCh).
+- De las 26 letras del catálogo, **21 son reconocibles con cámara**; `J`, `K`, `Q`, `X` y `Z` son solo consulta visual (`J` y `Z` requieren trayectoria en movimiento).
+- Las 57 pruebas unitarias del clasificador validan geometría sintética, pero **no sustituyen una medición estadística con personas reales**. El parámetro oculto `?investigacion=1` permite descargar muestras locales de coordenadas (sin fotos ni video) para realizar esa evaluación de forma ética.
+
+## Resultados medidos
+
+Mediciones reproducibles documentadas en `docs/rendimiento.md` sobre el build de producción (`npm run build && npm run preview`):
+
+- **Lighthouse móvil**: Performance **99** (desde `92`), Accessibility **100** (`0` avisos), TBT **0 ms** (desde `360 ms`), CLS **0**.
+- **Lighthouse escritorio**: Performance **100**, Accessibility **100**, FCP **0.3 s**, LCP **0.4 s**, TBT **0 ms**, CLS **0**.
+- **Bundle inicial**: chunk JS de entrada reducido de `287.52 kB` (`85.63 kB` gzip) a **`175.15 kB` (`55.04 kB` gzip)** (`-35.7 %`), con **0 peticiones** a MediaPipe, `.wasm` o `.task` al navegar por el Diccionario.
+- **Calidad automatizada**: `68` pruebas Vitest/Testing Library + `10` pruebas Playwright E2E (`axe` WCAG 2.2 AA en ambos temas y estados de error, cámara falsa en Academia y Transcriptor, respaldo GPU→CPU, no solapamiento y reflujo a `320 px`) ejecutadas en GitHub Actions.
+
+> **[RESULTADOS DE PRUEBAS CON PERSONAS]**
+> *(Pendiente de completar tras recoger sesiones voluntarias con personas reales usando `?investigacion=1`: número de participantes, condiciones de luz/cámara, tasa de acierto por letra y principales confusiones observadas.)*
+
+## Aprendizajes y siguientes pasos
+
+Separar diseño, lógica geométrica e infraestructura de cámara con pruebas automatizadas desde el inicio evitó que las optimizaciones de rendimiento volvieran a romper el seguimiento en vivo. Como siguientes pasos quedan:
+
+1. Ejecutar pruebas controladas con personas reales y publicar métricas medidas con transparencia.
+2. Diseñar soporte dedicado para **LSCh** en colaboración con personas Sordas e intérpretes, sin mezclar alfabetos.
+3. Añadir seguimiento de trayectoria temporal para reconocer letras con movimiento (`J`, `Z`) y soporte offline opcional mediante Service Worker versionado.

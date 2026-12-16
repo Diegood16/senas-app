@@ -20,7 +20,7 @@ npm run check:bundle
 En PowerShell (Windows), apuntando `CHROME_PATH` a Chrome o al Chromium instalado por Playwright:
 
 ```powershell
-$env:CHROME_PATH = "C:\Users\lordc\AppData\Local\ms-playwright\chromium-1259\chrome-win64\chrome.exe"
+$env:CHROME_PATH = "<ruta-a-chrome-o-chromium>"
 $prev = Start-Process -FilePath "node" -ArgumentList "./node_modules/vite/bin/vite.js preview --port 4173 --strictPort" -PassThru -WindowStyle Hidden
 try {
   Start-Sleep -Seconds 2
@@ -103,7 +103,7 @@ npm run test:e2e
 2. En paralelo desde el primer bloque (`16-22 ms`): `/assets/index-*.css` (`6 437 B`), `/assets/bricolage-grotesque-latin-800-*.woff2` (`21 844 B`, `preload`), `/assets/figtree-latin-400-*.woff2` (`11 384 B`, `preload`) y `/assets/index-*.js` (`55 092 B`).
 3. Chunks lazy de Diccionario (`6 ms`): `DictionaryView` (`3 480 B`), `SignIllustration` (`1 351 B`), `alphabetData` (`4 360 B`).
 4. Resto de pesos tipográficos necesarios (`figtree-latin-500/600`, `bricolage-grotesque-latin-700`) e ilustración inicial `/signs/a.svg` (`4 187 B`).
-5. Peticiones a `/mediapipe/`, `.wasm`, `.task` o `vision_bundle`: **0** (verificado en [camera-smoke.spec.ts](file:///c:/Users/lordc/Documents/GitHub/senas-app/e2e/camera-smoke.spec.ts)).
+5. Peticiones a `/mediapipe/`, `.wasm`, `.task` o `vision_bundle`: **0** (verificado en [camera-smoke.spec.ts](../e2e/camera-smoke.spec.ts)).
 
 ---
 

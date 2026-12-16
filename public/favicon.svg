@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#101614" stroke="#26332E" stroke-width="3"/>
+  <text
+    x="32"
+    y="42"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-weight="800"
+    font-size="30"
+    letter-spacing="-0.04em"
+  >
+    <tspan fill="#EDF1EC">S</tspan><tspan fill="#D7F25C">ñ</tspan>
+  </text>
+</svg>
