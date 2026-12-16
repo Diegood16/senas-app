@@ -1,8 +1,8 @@
 # Tarjeta de proyecto — SeñaLink
 
 - **Título**: SeñaLink
-- **Descripción corta (127 caracteres)**:
-  > Plataforma web de aprendizaje y transcripción del alfabeto manual ASL con MediaPipe local. El video nunca sale del navegador.
+- **Descripción corta (136 caracteres)**:
+  > Plataforma web de inclusión para aprender y transcribir alfabeto manual ASL en el aula y en casa con MediaPipe local, sin subir video.
 - **Etiquetas de tecnologías**:
   - `React`
   - `TypeScript`

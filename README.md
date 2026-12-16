@@ -18,9 +18,14 @@
 
 ---
 
-## Qué es (y qué no es)
+## Qué es y para quién (y qué no es)
 
-**SeñaLink** es una aplicación web educativa y experimental de dactilología (alfabeto manual **ASL**, *American Sign Language*) pensada para estudiantes iniciales, docentes y personas interesadas en practicar el deletreo manual con retroalimentación visual inmediata y accesibilidad cuidada.
+**SeñaLink** nace con un propósito de **inclusión educativa y comunicativa**: acercar la dactilología (alfabeto manual **ASL**, *American Sign Language*) como puente práctico entre personas oyentes y personas Sordas o con hipoacusia.
+
+Está pensada especialmente para:
+- **Personas Sordas o con hipoacusia** y su entorno cercano, como apoyo visual y puente rápido de deletreo a texto y voz.
+- **Personas que quieren empezar a aprender lengua de señas** y necesitan practicar el alfabeto manual con retroalimentación visual inmediata.
+- **Docentes en el aula**, como herramienta accesible para practicar señas básicas y facilitar la comunicación inicial con estudiantes Sordos o con hipoacusia sin instalar software ni subir video a internet.
 
 **Qué NO es:**
 - No es un curso completo de lengua de señas ni sustituye la enseñanza guiada por personas Sordas o intérpretes certificados.
