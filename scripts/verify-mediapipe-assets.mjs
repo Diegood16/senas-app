@@ -75,6 +75,24 @@ for (const fileName of expectedFiles) {
   }
 }
 
+const pkgJsonPath = path.join(
+  ROOT_DIR,
+  'node_modules',
+  '@mediapipe',
+  'tasks-vision',
+  'package.json'
+);
+const pkgVersion = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8')).version;
+const swPath = path.join(ROOT_DIR, 'public', 'sw.js');
+if (fs.existsSync(swPath)) {
+  const swContent = fs.readFileSync(swPath, 'utf8');
+  if (!swContent.includes(`senalink-mediapipe-v${pkgVersion}`)) {
+    fail(
+      `public/sw.js no coincide con la versión instalada de @mediapipe/tasks-vision (${pkgVersion}). Actualiza MEDIAPIPE_CACHE a "senalink-mediapipe-v${pkgVersion}".`
+    );
+  }
+}
+
 console.log(
-  `[verify-mediapipe-assets] OK: hand_landmarker.task (${taskBytes.byteLength} bytes) y ${expectedFiles.length} archivos WASM verificados.`
+  `[verify-mediapipe-assets] OK: hand_landmarker.task (${taskBytes.byteLength} bytes), ${expectedFiles.length} archivos WASM y caché SW v${pkgVersion} verificados.`
 );

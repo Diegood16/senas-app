@@ -25,7 +25,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'node ./node_modules/vite/bin/vite.js --port 3100 --strictPort',
+    command: 'node ./node_modules/vite/bin/vite.js preview --port 3100 --strictPort',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

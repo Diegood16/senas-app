@@ -3,6 +3,7 @@ import { GameSettings, ThemePreference } from '../types/game';
 import {
   Check,
   Contrast,
+  Download,
   Hand,
   Monitor,
   Moon,
@@ -11,8 +12,10 @@ import {
   Vibrate,
   Volume2,
   VolumeX,
+  WifiOff,
   X,
 } from 'lucide-react';
+import { OfflineStatus } from '../hooks/usePwa';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -25,6 +28,9 @@ interface SettingsDialogProps {
   onToggleVibration: () => void;
   onToggleHighContrast: () => void;
   onOpenLimits: () => void;
+  offlineStatus: OfflineStatus;
+  canInstall: boolean;
+  onInstall: () => void;
   returnFocusRef: React.RefObject<HTMLButtonElement>;
 }
 
@@ -42,6 +48,9 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   onToggleVibration,
   onToggleHighContrast,
   onOpenLimits,
+  offlineStatus,
+  canInstall,
+  onInstall,
   returnFocusRef,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -315,7 +324,45 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             </button>
           </div>
 
-          <div className="pt-2 border-t border-border">
+          <div className="pt-2 border-t border-border space-y-3">
+            <div className="rounded-card bg-elevated border border-border p-3.5 space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <WifiOff
+                  className={`w-4 h-4 mt-1 shrink-0 ${
+                    offlineStatus === 'full' ? 'text-success' : 'text-text-muted'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <span className="block text-label-md font-semibold text-text">
+                    {offlineStatus === 'full'
+                      ? 'Listo para usar sin conexión'
+                      : offlineStatus === 'shell'
+                        ? 'Diccionario disponible sin conexión'
+                        : 'Uso sin conexión'}
+                  </span>
+                  <span className="block text-label text-text-muted">
+                    {offlineStatus === 'full'
+                      ? 'La interfaz, el diccionario y el modelo local de MediaPipe están guardados en este dispositivo.'
+                      : offlineStatus === 'shell'
+                        ? 'Activa la cámara una vez con internet para guardar también el modelo de visión en este dispositivo.'
+                        : 'Disponible automáticamente al cargar la versión publicada.'}
+                  </span>
+                </div>
+              </div>
+
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={onInstall}
+                  className="w-full min-h-[44px] px-4 py-2 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent text-label-md font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-200"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  <span>Instalar SeñaLink en este dispositivo</span>
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => {
