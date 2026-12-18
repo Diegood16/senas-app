@@ -18,6 +18,7 @@ import {
   Delete,
   Download,
   Gamepad2,
+  Maximize2,
   MessageSquare,
   Pause,
   Play,
@@ -25,6 +26,7 @@ import {
   Space,
   Volume2,
 } from 'lucide-react';
+import { FullscreenBoardDialog } from './FullscreenBoardDialog';
 
 const paceByHand = new Map<string, number>();
 
@@ -53,9 +55,11 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
   const [holdMs, setHoldMs] = useState(() => paceByHand.get(settings.handDominance) || 700);
   const [expectedText, setExpectedText] = useState('');
   const [sampleMessage, setSampleMessage] = useState('');
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
 
   const cameraRef = useRef<CameraStageHandle>(null);
   const boardRef = useRef<HTMLTextAreaElement>(null);
+  const fullscreenBtnRef = useRef<HTMLButtonElement>(null);
   const engineRef = useRef(new LiveTranscriptionEngine(holdMs));
   const samplesRef = useRef(new RecognitionSamples(12000, 160));
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -515,11 +519,30 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
                 </h2>
               </div>
 
-              {lastEmittedLetter && (
-                <span className="px-3 py-1 rounded-full bg-success-surface border border-success/40 text-label-md font-semibold text-success">
-                  Última letra: <strong>{lastEmittedLetter}</strong>
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {lastEmittedLetter && (
+                  <span className="px-3 py-1 rounded-full bg-success-surface border border-success/40 text-label-md font-semibold text-success">
+                    Última letra: <strong>{lastEmittedLetter}</strong>
+                  </span>
+                )}
+                <button
+                  ref={fullscreenBtnRef}
+                  type="button"
+                  disabled={!fullSentence.trim()}
+                  onClick={() => {
+                    if (!isPaused) {
+                      setIsPaused(true);
+                      interrupt();
+                    }
+                    setFullscreenOpen(true);
+                    onAnnounce('Pizarra abierta en pantalla grande.');
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 rounded-full bg-elevated border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-1.5 transition-colors duration-200 disabled:bg-elevated/60 disabled:text-text-muted disabled:border-border disabled:cursor-not-allowed"
+                >
+                  <Maximize2 className="w-4 h-4 text-accent-text" aria-hidden="true" />
+                  <span>Pantalla grande</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 flex flex-col justify-between rounded-card bg-bg border border-border-strong p-4 sm:p-5 gap-3">
@@ -647,6 +670,17 @@ export const TranscriberView: React.FC<TranscriberViewProps> = ({
           </div>
         </div>
       </div>
+      <FullscreenBoardDialog
+        open={fullscreenOpen}
+        text={fullSentence}
+        isSpeaking={isSpeaking}
+        onSpeak={handleSpeakText}
+        onClose={() => {
+          setFullscreenOpen(false);
+          onAnnounce('Pantalla grande cerrada.');
+        }}
+        returnFocusRef={fullscreenBtnRef}
+      />
     </section>
   );
 };

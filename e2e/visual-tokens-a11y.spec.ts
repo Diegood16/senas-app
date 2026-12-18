@@ -313,4 +313,35 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
       await runAxeCheck(page);
     });
   }
+
+  test('Transcriptor: modo Pantalla grande escala texto, pasa axe y cierra con Escape', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Transcriptor/i }).click();
+
+    const trigger = page.getByRole('button', { name: /Pantalla grande/i });
+    await expect(trigger).toBeDisabled();
+
+    const textarea = page.locator('#transcription-text');
+    await textarea.fill('HOLA CLASE');
+    await expect(trigger).toBeEnabled();
+
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: /Pizarra en pantalla grande/i });
+    await expect(dialog).toBeVisible();
+
+    const textNode = dialog.getByTestId('fullscreen-board-text');
+    const sizeBefore = await textNode.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    await dialog.getByRole('button', { name: /Aumentar tamaño de texto/i }).click();
+    const sizeAfter = await textNode.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(sizeAfter).toBeGreaterThan(sizeBefore);
+
+    await runAxeCheck(page);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    const focusReturned = await trigger.evaluate(el => document.activeElement === el);
+    expect(focusReturned).toBe(true);
+  });
 });
