@@ -7,6 +7,7 @@ const SIGN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const PRECACHE_URLS = [
   '/',
   '/index.html',
+  '/theme-init.js',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/favicon-32x32.png',
@@ -123,6 +124,7 @@ self.addEventListener('fetch', event => {
     request.method === 'GET' &&
     (url.pathname.startsWith('/assets/') ||
       url.pathname.startsWith('/signs/') ||
+      url.pathname === '/theme-init.js' ||
       url.pathname.endsWith('.png') ||
       url.pathname.endsWith('.svg') ||
       url.pathname.endsWith('.webmanifest'))
