@@ -171,10 +171,9 @@ export default defineConfig({
     serviceWorkerPrecachePlugin(),
   ],
   server: {
-    host: true,
+    host: '127.0.0.1',
     port: 3000,
     strictPort: true,
     open: false,
-    allowedHosts: true,
   },
 });

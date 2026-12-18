@@ -49,18 +49,7 @@
     />
 
     <title>SeñaLink · Alfabeto manual ASL en tu navegador</title>
-    <script>
-      try {
-        var pref = localStorage.getItem('senalink-theme');
-        var theme =
-          pref === 'light' || pref === 'dark'
-            ? pref
-            : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
-        document.documentElement.dataset.theme = theme;
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body class="bg-bg text-text min-h-screen antialiased selection:bg-accent selection:text-on-accent">
     <div id="root"></div>

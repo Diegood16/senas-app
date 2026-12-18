@@ -45,8 +45,18 @@ if (/<!doctype|<html|version https:\/\/git-lfs/i.test(headerText)) {
   );
 }
 
+const EXPECTED_TASK_SHA256 =
+  'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1';
+
 if (!taskBytes.includes(Buffer.from([0x50, 0x4b, 0x03, 0x04]))) {
   fail('hand_landmarker.task no contiene una cabecera ZIP válida (PK).');
+}
+
+const actualTaskSha256 = sha256(taskPath);
+if (actualTaskSha256 !== EXPECTED_TASK_SHA256) {
+  fail(
+    `SHA-256 inesperado en hand_landmarker.task (${actualTaskSha256} !== ${EXPECTED_TASK_SHA256}). Verifica la integridad del modelo antes de actualizar EXPECTED_TASK_SHA256.`
+  );
 }
 
 if (!fs.existsSync(NODE_MODULES_WASM_DIR)) {
