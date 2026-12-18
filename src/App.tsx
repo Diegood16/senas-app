@@ -7,6 +7,8 @@ import { HelpDialog } from './components/HelpDialog';
 import { TextToSpeechHelper } from './lib/accessibility/speech';
 import { useSettings } from './hooks/useSettings';
 import { useReducedMotion } from './hooks/useReducedMotion';
+import { usePwa } from './hooks/usePwa';
+import { RefreshCw } from 'lucide-react';
 
 const DictionaryView = lazy(() =>
   import('./features/dictionary/DictionaryView').then(m => ({ default: m.DictionaryView }))
@@ -52,6 +54,14 @@ export const App: React.FC = () => {
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const prefersReducedMotion = useReducedMotion();
+  const {
+    updateAvailable,
+    applyUpdate,
+    canInstall,
+    promptInstall,
+    offlineStatus,
+    refreshOfflineStatus,
+  } = usePwa();
   const {
     settings,
     resolvedTheme,
@@ -156,10 +166,35 @@ export const App: React.FC = () => {
           currentMode={currentMode}
           onModeChange={handleModeChange}
           settingsOpen={settingsOpen}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenSettings={() => {
+            void refreshOfflineStatus();
+            setSettingsOpen(true);
+          }}
           onOpenLimits={() => setHelpOpen(true)}
           settingsButtonRef={settingsButtonRef}
         />
+
+        {updateAvailable && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="border-b border-border bg-surface print:hidden"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-label-md text-text">
+                Hay una versión nueva de SeñaLink disponible. Actualiza cuando termines tu práctica.
+              </p>
+              <button
+                type="button"
+                onClick={applyUpdate}
+                className="min-h-[44px] px-4 py-2 rounded-full bg-accent hover:bg-accent-hover active:bg-accent-pressed text-on-accent text-label-md font-semibold inline-flex items-center gap-2 transition-colors duration-200"
+              >
+                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <span>Actualizar</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         <main id="main" tabIndex={-1}>
           <Suspense fallback={<SectionSkeleton />}>
@@ -210,6 +245,9 @@ export const App: React.FC = () => {
         onToggleVibration={handleToggleVibration}
         onToggleHighContrast={handleToggleHighContrast}
         onOpenLimits={() => setHelpOpen(true)}
+        offlineStatus={offlineStatus}
+        canInstall={canInstall}
+        onInstall={() => void promptInstall()}
         returnFocusRef={settingsButtonRef}
       />
 

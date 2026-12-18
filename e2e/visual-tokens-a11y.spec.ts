@@ -313,4 +313,64 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
       await runAxeCheck(page);
     });
   }
+
+  test('Transcriptor: modo Pantalla grande escala texto, pasa axe y cierra con Escape', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: /Transcriptor/i }).click();
+
+    const trigger = page.getByRole('button', { name: /Pantalla grande/i });
+    await expect(trigger).toBeDisabled();
+
+    const textarea = page.locator('#transcription-text');
+    await textarea.fill('HOLA CLASE');
+    await expect(trigger).toBeEnabled();
+
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: /Pizarra en pantalla grande/i });
+    await expect(dialog).toBeVisible();
+
+    const textNode = dialog.getByTestId('fullscreen-board-text');
+    const sizeBefore = await textNode.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    await dialog.getByRole('button', { name: /Aumentar tamaño de texto/i }).click();
+    const sizeAfter = await textNode.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(sizeAfter).toBeGreaterThan(sizeBefore);
+
+    await runAxeCheck(page);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    const focusReturned = await trigger.evaluate(el => document.activeElement === el);
+    expect(focusReturned).toBe(true);
+  });
+
+  test('Diccionario: lámina imprimible muestra 26 letras y oculta cabecera/pie en @media print', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const sheet = page.getByTestId('printable-alphabet-sheet');
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('button', { name: /Imprimir alfabeto/i })).toBeVisible();
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByTestId('print-letter-card')).toHaveCount(26);
+    await expect(sheet).toContainText('© SeñaLink');
+    await expect(sheet).not.toContainText('vercel.app');
+    await expect(page.locator('header')).toBeHidden();
+    await expect(page.locator('footer')).toBeHidden();
+
+    // Todas las 26 ilustraciones deben estar cargadas y visibles al imprimir
+    await expect
+      .poll(() =>
+        sheet.locator('img').evaluateAll(imgs =>
+          imgs.filter(img => {
+            const el = img as HTMLImageElement;
+            return el.complete && el.naturalWidth > 0;
+          }).length
+        )
+      )
+      .toBe(26);
+  });
 });

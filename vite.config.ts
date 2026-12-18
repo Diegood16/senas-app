@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -118,9 +119,57 @@ function preloadCriticalFontsPlugin(): Plugin {
   };
 }
 
+function serviceWorkerPrecachePlugin(): Plugin {
+  let outDir = 'dist';
+  let rootDir = process.cwd();
+  let base = '/';
+  let shellAssets: string[] = [];
+
+  return {
+    name: 'senalink-sw-precache',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+      rootDir = config.root;
+      base = config.base || '/';
+    },
+    generateBundle(_options, bundle) {
+      const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+      shellAssets = Object.keys(bundle)
+        .filter(
+          fileName =>
+            fileName.startsWith('assets/') &&
+            !fileName.includes('vision_bundle') &&
+            (fileName.endsWith('.js') || fileName.endsWith('.css') || fileName.endsWith('.woff2'))
+        )
+        .sort()
+        .map(fileName => `${normalizedBase}${fileName}`);
+    },
+    closeBundle() {
+      const swPath = path.resolve(rootDir, outDir, 'sw.js');
+      if (!fs.existsSync(swPath)) return;
+      const buildId = crypto
+        .createHash('sha256')
+        .update(shellAssets.join('|'))
+        .digest('hex')
+        .slice(0, 8);
+      const original = fs.readFileSync(swPath, 'utf8');
+      const updated = original
+        .replace("const BUILD_ID = 'dev';", `const BUILD_ID = '${buildId}';`)
+        .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(shellAssets)};`);
+      fs.writeFileSync(swPath, updated, 'utf8');
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), localMediapipePlugin(), preloadCriticalFontsPlugin()],
+  plugins: [
+    react(),
+    localMediapipePlugin(),
+    preloadCriticalFontsPlugin(),
+    serviceWorkerPrecachePlugin(),
+  ],
   server: {
     host: true,
     port: 3000,
