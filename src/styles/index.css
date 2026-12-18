@@ -110,3 +110,20 @@
     opacity: 1;
   }
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background-color: rgb(var(--illustration-surface)) !important;
+    color: rgb(var(--on-accent)) !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

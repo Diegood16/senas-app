@@ -344,4 +344,19 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
     const focusReturned = await trigger.evaluate(el => document.activeElement === el);
     expect(focusReturned).toBe(true);
   });
+
+  test('Diccionario: lámina imprimible muestra 26 letras y oculta cabecera/pie en @media print', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const sheet = page.getByTestId('printable-alphabet-sheet');
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('button', { name: /Imprimir alfabeto/i })).toBeVisible();
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByTestId('print-letter-card')).toHaveCount(26);
+    await expect(page.locator('header')).toBeHidden();
+    await expect(page.locator('footer')).toBeHidden();
+  });
 });
