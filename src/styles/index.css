@@ -113,13 +113,17 @@
 
 @media print {
   @page {
-    margin: 12mm;
+    margin: 0;
   }
 
   html,
   body {
     background-color: rgb(var(--illustration-surface)) !important;
     color: rgb(var(--on-accent)) !important;
+  }
+
+  .print-sheet {
+    padding: 12mm;
   }
 
   .print-avoid-break {

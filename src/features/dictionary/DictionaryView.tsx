@@ -140,7 +140,33 @@ export const DictionaryView: React.FC<DictionaryViewProps> = ({ onPracticeLetter
 
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => {
+                  const urls = Array.from(
+                    new Set(
+                      DACTYLOLOGY_ALPHABET.map(sign =>
+                        sign.letter === 'J'
+                          ? '/signs/i.svg'
+                          : sign.letter === 'Z'
+                            ? '/signs/d.svg'
+                            : sign.imagePath
+                      )
+                    )
+                  );
+                  void Promise.all(
+                    urls.map(
+                      url =>
+                        new Promise<void>(resolve => {
+                          const img = new Image();
+                          img.onload = () => resolve();
+                          img.onerror = () => resolve();
+                          img.src = url;
+                          if (img.complete) resolve();
+                        })
+                    )
+                  ).finally(() => {
+                    window.print();
+                  });
+                }}
                 className="min-h-[44px] px-4 py-2 rounded-full bg-surface border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center justify-center gap-2 transition-colors duration-200 shrink-0"
               >
                 <Printer className="w-4 h-4 text-accent-text" aria-hidden="true" />

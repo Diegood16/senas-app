@@ -356,7 +356,21 @@ test.describe('Tokens visuales, tipografía local y accesibilidad (axe)', () => 
     await page.emulateMedia({ media: 'print' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByTestId('print-letter-card')).toHaveCount(26);
+    await expect(sheet).toContainText('© SeñaLink');
+    await expect(sheet).not.toContainText('vercel.app');
     await expect(page.locator('header')).toBeHidden();
     await expect(page.locator('footer')).toBeHidden();
+
+    // Todas las 26 ilustraciones deben estar cargadas y visibles al imprimir
+    await expect
+      .poll(() =>
+        sheet.locator('img').evaluateAll(imgs =>
+          imgs.filter(img => {
+            const el = img as HTMLImageElement;
+            return el.complete && el.naturalWidth > 0;
+          }).length
+        )
+      )
+      .toBe(26);
   });
 });

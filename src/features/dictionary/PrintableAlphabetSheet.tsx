@@ -7,7 +7,10 @@ import { DACTYLOLOGY_ALPHABET } from '../../data/alphabetData';
  */
 export const PrintableAlphabetSheet: React.FC = () => {
   return (
-    <div data-testid="printable-alphabet-sheet" className="hidden print:block space-y-4">
+    <div
+      data-testid="printable-alphabet-sheet"
+      className="hidden print:block print-sheet space-y-4"
+    >
       <div className="border-b border-border pb-3 flex items-baseline justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-on-accent">
@@ -18,9 +21,7 @@ export const PrintableAlphabetSheet: React.FC = () => {
             recorrido en movimiento.
           </p>
         </div>
-        <span className="text-label font-semibold text-on-accent shrink-0">
-          senas-app-mauve.vercel.app
-        </span>
+        <span className="text-label font-semibold text-on-accent shrink-0">© SeñaLink</span>
       </div>
 
       <div className="grid grid-cols-5 gap-2.5">
@@ -50,14 +51,19 @@ export const PrintableAlphabetSheet: React.FC = () => {
                 alt={`Ilustración ASL de la letra ${sign.letter}`}
                 width={64}
                 height={64}
-                loading="lazy"
-                decoding="async"
+                loading="eager"
+                decoding="sync"
                 className="w-16 h-16 object-contain"
               />
               <p className="text-label leading-tight text-on-accent">{sign.description}</p>
             </div>
           );
         })}
+      </div>
+
+      <div className="border-t border-border pt-2 flex items-center justify-between text-label text-on-accent">
+        <span>© {new Date().getFullYear()} SeñaLink · Todos los derechos reservados</span>
+        <span>Alfabeto manual ASL · Uso educativo</span>
       </div>
     </div>
   );
