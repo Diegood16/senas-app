@@ -65,12 +65,19 @@ async function handleMediapipeRequest(request) {
 
   if (cached) return cached;
 
-  const response = await fetch(request);
-  const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  if (response.ok && !contentType.includes('text/html')) {
-    await cache.put(getKey, response.clone());
+  try {
+    const response = await fetch(request);
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (response.ok && !contentType.includes('text/html')) {
+      await cache.put(getKey, response.clone());
+    }
+    return response;
+  } catch {
+    return new Response('Recurso MediaPipe no disponible sin conexión.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
   }
-  return response;
 }
 
 async function handleNavigationRequest(request) {
@@ -96,11 +103,18 @@ async function handleStaticAssetRequest(request) {
   const cached = await cache.match(request.url, { ignoreVary: true });
   if (cached) return cached;
 
-  const response = await fetch(request);
-  if (response.ok) {
-    await cache.put(request.url, response.clone());
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      await cache.put(request.url, response.clone());
+    }
+    return response;
+  } catch {
+    return new Response('Recurso no disponible sin conexión.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
   }
-  return response;
 }
 
 self.addEventListener('fetch', event => {

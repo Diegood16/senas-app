@@ -53,7 +53,13 @@ export function usePwa() {
             ? window.caches.keys().then(keys => Promise.all(keys.map(k => window.caches.delete(k))))
             : undefined
         )
-        .then(() => setOfflineStatus('none'));
+        .then(() => {
+          setOfflineStatus('none');
+          params.delete('sw');
+          const nextSearch = params.toString();
+          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+          window.history.replaceState(null, '', cleanUrl);
+        });
       return;
     }
 
