@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GameSettings, ThemePreference } from '../types/game';
 import {
   Check,
@@ -7,6 +7,7 @@ import {
   Hand,
   Monitor,
   Moon,
+  Play,
   ShieldCheck,
   Sun,
   Vibrate,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { OfflineStatus } from '../hooks/usePwa';
+import { SpanishVoiceOption, TextToSpeechHelper } from '../lib/accessibility/speech';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -55,6 +57,21 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [spanishVoices, setSpanishVoices] = useState<SpanishVoiceOption[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>('');
+
+  useEffect(() => {
+    if (!open || !TextToSpeechHelper.isAvailable()) return;
+    const syncVoices = () => {
+      setSpanishVoices(TextToSpeechHelper.getAvailableSpanishVoices());
+      setSelectedVoiceURI(TextToSpeechHelper.getPreferredVoiceURI());
+    };
+    syncVoices();
+    return TextToSpeechHelper.subscribe(syncVoices);
+  }, [open]);
+
+  const isIosDevice =
+    typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   useEffect(() => {
     if (!open) return;
@@ -255,6 +272,48 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
               </span>
             </button>
 
+            {spanishVoices.length > 0 && (
+              <div className="rounded-card bg-elevated border border-border p-3.5 space-y-2">
+                <label
+                  htmlFor="settings-voice-select"
+                  className="block text-label-md font-semibold text-text"
+                >
+                  Voz de lectura
+                </label>
+                <div className="flex items-center gap-2">
+                  <select
+                    id="settings-voice-select"
+                    value={selectedVoiceURI}
+                    onChange={e => {
+                      const uri = e.target.value;
+                      setSelectedVoiceURI(uri);
+                      TextToSpeechHelper.setPreferredVoiceURI(uri || null);
+                    }}
+                    className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-full bg-surface border border-border-strong text-label-md text-text focus-visible:border-accent-text"
+                  >
+                    <option value="">Automática (voz más natural disponible)</option>
+                    {spanishVoices.map(v => (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {v.name} ({v.lang})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => TextToSpeechHelper.speak('Hola, así suena la voz en SeñaLink.')}
+                    className="min-h-[44px] px-3.5 rounded-full bg-surface border border-border-strong hover:border-accent-text text-label-md font-semibold text-text inline-flex items-center gap-1.5 shrink-0 transition-colors duration-200"
+                    aria-label="Probar voz seleccionada"
+                  >
+                    <Play className="w-4 h-4 text-accent-text" aria-hidden="true" />
+                    <span>Probar</span>
+                  </button>
+                </div>
+                <p className="text-label text-text-muted">
+                  Las voces disponibles dependen de tu navegador y sistema operativo.
+                </p>
+              </div>
+            )}
+
             <button
               type="button"
               role="switch"
@@ -360,6 +419,12 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Instalar SeñaLink en este dispositivo</span>
                 </button>
+              )}
+
+              {!canInstall && isIosDevice && (
+                <p className="text-label text-text-muted">
+                  En iPhone o iPad: abre en Safari, pulsa Compartir y elige «Agregar a inicio».
+                </p>
               )}
             </div>
 
